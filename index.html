@@ -3201,19 +3201,53 @@
           <p class="text-xs text-slate-700 dark:text-slate-300">${esc(cli.notas_internas || 'Sem notas internas registadas.')}</p>
         </div>
 
-        <!-- Checklist dos documentos enviados pelo cliente -->
-        <div id="admin-client-docs-checklist" class="pt-4 border-t border-stone-200 dark:border-slate-800">
-          <div class="text-xs font-bold uppercase text-slate-500 mb-2">Documentos do Cliente</div>
-          <div class="flex flex-wrap gap-2">
-            ${CLIENT_DOC_SLOTS.map(s => {
-              const items = filterAnexosByClientSlot(cliAnexos, s);
-              const n = items.length;
-              const cls = n > 0 ? 'bg-emerald-100 text-emerald-800' : s.required ? 'bg-rose-100 text-rose-800' : 'bg-stone-200 text-slate-600';
-              const descPreview = n > 0 ? esc(items[0].categoria || s.label) : '';
-              const txt = n > 0 ? `Recebido: ${descPreview}${n > 1 ? ` (+${n - 1})` : ''}` : s.required ? 'Pendente (obrigatório)' : 'Não enviado';
-              return `<span class="px-2.5 py-1 rounded-full text-xs font-bold ${cls}">${esc(s.label)} — ${txt}</span>`;
-            }).join('')}
+        <!-- Documentos Solicitados ao Cliente (Advogada define o que o cliente precisa enviar no Portal) -->
+        <div id="admin-client-docs-checklist" class="pt-4 border-t border-stone-200 dark:border-slate-800 space-y-3">
+          <div>
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <i data-lucide="clipboard-list" class="w-4 h-4 text-[#5C1618] dark:text-[#E5C888]"></i>
+              Documentos que o Cliente Deve Enviar
+            </h4>
+            <p class="text-xs text-slate-500 mt-0.5">Adicione abaixo os documentos que este cliente precisa anexar pelo Portal do Cliente.</p>
           </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="admin-req-doc-label" type="text" maxlength="80"
+              placeholder="Digite o documento (ex: RG, Comprovante de Residência, Fatura...)"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();addClientRequestedDoc('${cli.id}');}"
+              class="flex-1 px-3.5 py-2 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#5C1618]">
+            <select id="admin-req-doc-required" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+              <option value="true">Obrigatório</option>
+              <option value="false">Opcional</option>
+            </select>
+            <button type="button" id="btn-admin-add-req-doc" onclick="addClientRequestedDoc('${cli.id}')"
+              class="px-4 py-2 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shrink-0">
+              <i data-lucide="plus" class="w-4 h-4"></i> Adicionar
+            </button>
+          </div>
+          ${(() => {
+            const reqDocs = Array.isArray(cli.documentos_solicitados) ? cli.documentos_solicitados : [];
+            if (!reqDocs.length) {
+              return `<div class="text-xs text-slate-500">Nenhum documento específico cadastrado para este cliente ainda. Enquanto estiver vazio, o portal mostra 4 campos livres para o cliente nomear e enviar.</div>`;
+            }
+            return `<div class="space-y-2">${reqDocs.map(d => {
+              const items = filterAnexosByClientSlot(cliAnexos, d);
+              const n = items.length;
+              const statusCls = n > 0 ? 'bg-emerald-100 text-emerald-800' : d.required ? 'bg-rose-100 text-rose-800' : 'bg-stone-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200';
+              const statusTxt = n > 0 ? `Recebido (${n})` : d.required ? 'Pendente (Obrigatório)' : 'Opcional';
+              return `
+                <div class="p-2.5 rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-50/60 dark:bg-slate-800/40 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${esc(d.label)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-xs font-bold ${statusCls}">${statusTxt}</span>
+                  </div>
+                  <button type="button" onclick="removeClientRequestedDoc('${cli.id}', '${esc(d.key)}')" title="Remover documento solicitado"
+                    class="px-2 py-1 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-1">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remover
+                  </button>
+                </div>
+              `;
+            }).join('')}</div>`;
+          })()}
         </div>
 
         <!-- Gestão de Anexos e Ficheiros (Supabase Storage Bucket legal-docs) -->
@@ -3401,6 +3435,55 @@
 
     // -------------------------------------------------------------------------
     // VIEW C: PIPELINE DE 7 FASES & ANDAMENTOS COM TRADUTOR IA
+    // (Funções de Documentos Solicitados ao Cliente — Aba Meus Clientes)
+    async function addClientRequestedDoc(clienteId) {
+      const cli = (APP.admin.clientes || []).find(c => c.id === clienteId);
+      const inp = document.getElementById('admin-req-doc-label');
+      const sel = document.getElementById('admin-req-doc-required');
+      const label = String((inp && inp.value) || '').trim();
+      if (!cli) return;
+      if (!label) {
+        showToast('Digite o nome do documento que o cliente precisa enviar.', 'error');
+        if (inp) inp.focus();
+        return;
+      }
+      const current = Array.isArray(cli.documentos_solicitados) ? cli.documentos_solicitados : [];
+      if (current.length >= 20) {
+        return showToast('Limite de 20 documentos solicitados por cliente.', 'error');
+      }
+      const key = `req_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      const required = !sel || sel.value !== 'false';
+      const nextList = [...current, { key, label, required }];
+      const { data, error } = await sb.rpc('legal_save_client_requested_docs', {
+        p_token: APP.token,
+        p_cliente_id: clienteId,
+        p_docs: nextList
+      });
+      if (error || !data || !data.ok) {
+        return showToast((data && data.error) || (error && error.message) || 'Erro ao salvar documento solicitado.', 'error');
+      }
+      await loadAdminBundle();
+      renderClientesView();
+      showToast(`"${label}" adicionado à lista de documentos do cliente!`);
+    }
+
+    async function removeClientRequestedDoc(clienteId, docKey) {
+      const cli = (APP.admin.clientes || []).find(c => c.id === clienteId);
+      if (!cli) return;
+      const current = Array.isArray(cli.documentos_solicitados) ? cli.documentos_solicitados : [];
+      const nextList = current.filter(d => d.key !== docKey);
+      const { data, error } = await sb.rpc('legal_save_client_requested_docs', {
+        p_token: APP.token,
+        p_cliente_id: clienteId,
+        p_docs: nextList
+      });
+      if (error || !data || !data.ok) {
+        return showToast((data && data.error) || (error && error.message) || 'Erro ao remover documento solicitado.', 'error');
+      }
+      await loadAdminBundle();
+      renderClientesView();
+      showToast('Documento removido da lista do cliente.');
+    }
     // -------------------------------------------------------------------------
     // Identifica Autor e Reu reais do processo para exibir lado a lado
     function getAutorEReuForProcesso(proc, cli) {
@@ -6731,13 +6814,31 @@
     const CLIENT_DOC_MAX_BYTES = 10 * 1024 * 1024;
     const CLIENT_DOC_MIME_BY_EXT = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif' };
 
+    function getActiveClientDocSlots() {
+      const req = APP.portal && APP.portal.cliente && Array.isArray(APP.portal.cliente.documentos_solicitados)
+        ? APP.portal.cliente.documentos_solicitados
+        : [];
+      if (req.length > 0) {
+        return req.map(d => ({
+          key: d.key,
+          label: d.label,
+          required: d.required !== false,
+          icon: 'file-text',
+          isCustom: true,
+          legacyKeys: [],
+          legacyCats: [d.label]
+        }));
+      }
+      return CLIENT_DOC_SLOTS;
+    }
+
     function filterAnexosByClientSlot(anexos, slot) {
       const prefixes = [slot.key, ...(slot.legacyKeys || [])];
-      const legacyCats = slot.legacyCats || [];
+      const legacyCats = slot.legacyCats || (slot.label ? [slot.label] : []);
       return (anexos || []).filter(a => {
         const sp = String(a.storage_path || '');
         if (prefixes.some(k => sp.includes(`/enviados/${k}_`))) return true;
-        return legacyCats.includes(a.categoria);
+        return Boolean(a.enviado_por_cliente) && legacyCats.includes(a.categoria);
       });
     }
 
@@ -6746,7 +6847,7 @@
     }
 
     function getMissingRequiredClientDocs() {
-      return CLIENT_DOC_SLOTS.filter(s => s.required && getClientDocsBySlot(s).length === 0);
+      return getActiveClientDocSlots().filter(s => s.required && getClientDocsBySlot(s).length === 0);
     }
 
     function inferClientDocMime(file) {
@@ -6768,6 +6869,8 @@
       const busy = Boolean(APP._clientUploadBusy);
       const missing = getMissingRequiredClientDocs();
       const drafts = APP._clientDocDrafts || {};
+      const slots = getActiveClientDocSlots();
+      const hasCustomList = slots.some(s => s.isCustom);
 
       box.innerHTML = `
         <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-stone-200/90 dark:border-slate-800 shadow-xs space-y-4">
@@ -6776,13 +6879,15 @@
               <i data-lucide="upload-cloud" class="w-4 h-4 text-[#5C1618] dark:text-[#E5C888]"></i> Enviar Meus Documentos
             </h2>
             <p id="client-upload-required-note" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
-              Informe do que se trata cada arquivo e envie. Os campos marcados como <strong class="text-rose-700 dark:text-rose-400">Obrigatório</strong> precisam ser preenchidos. Aceitamos PDF ou foto (até 10 MB cada).
+              ${hasCustomList
+                ? 'Envie os documentos solicitados pelo escritório. Os campos marcados como <strong class="text-rose-700 dark:text-rose-400">Obrigatório</strong> precisam ser enviados. Aceitamos PDF ou foto (até 10 MB cada).'
+                : 'Informe do que se trata cada arquivo e envie. Os campos marcados como <strong class="text-rose-700 dark:text-rose-400">Obrigatório</strong> precisam ser preenchidos. Aceitamos PDF ou foto (até 10 MB cada).'}
             </p>
             ${missing.length === 0 ? `<p class="text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-400 mt-1">Tudo certo: os documentos obrigatórios já foram enviados.</p>` : ''}
             ${preview ? `<p class="text-xs sm:text-sm font-bold text-amber-700 mt-1">Modo simulação: o envio fica disponível apenas para o cliente logado.</p>` : ''}
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            ${CLIENT_DOC_SLOTS.map(s => {
+            ${slots.map(s => {
               const sent = getClientDocsBySlot(s);
               const draftVal = drafts[s.key] || '';
               const pill = sent.length > 0
@@ -6800,9 +6905,9 @@
                     ${pill}
                   </div>
                   <div>
-                    <label for="client-doc-desc-${s.key}" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Do que se trata este arquivo?</label>
+                    <label for="client-doc-desc-${s.key}" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">${s.isCustom ? 'Observação do arquivo (opcional)' : 'Do que se trata este arquivo?'}</label>
                     <input id="client-doc-desc-${s.key}" type="text" maxlength="80"
-                      placeholder="Digite do que se trata o arquivo..."
+                      placeholder="${s.isCustom ? 'Se quiser, detalhe o arquivo...' : 'Digite do que se trata o arquivo...'}"
                       value="${esc(draftVal)}"
                       oninput="updateClientDocDraft('${s.key}', this.value)"
                       ${preview || busy ? 'disabled' : ''}
@@ -6838,7 +6943,7 @@
     }
 
     async function handleClientDocUpload(event, key) {
-      const slot = CLIENT_DOC_SLOTS.find(s => s.key === key);
+      const slot = getActiveClientDocSlots().find(s => s.key === key);
       const files = Array.from((event.target && event.target.files) || []);
       if (event.target) event.target.value = '';
       if (!slot || !files.length) return;
@@ -6847,7 +6952,8 @@
       if (APP._clientUploadBusy) return;
 
       const descInput = document.getElementById(`client-doc-desc-${key}`);
-      const desc = String((descInput && descInput.value) || (APP._clientDocDrafts && APP._clientDocDrafts[key]) || '').trim();
+      const rawDesc = String((descInput && descInput.value) || (APP._clientDocDrafts && APP._clientDocDrafts[key]) || '').trim();
+      const desc = rawDesc || (slot.isCustom ? slot.label : '');
       if (!desc) {
         showToast('Digite do que se trata o arquivo antes de enviar.', 'error');
         if (descInput) descInput.focus();
