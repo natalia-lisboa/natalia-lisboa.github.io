@@ -1380,11 +1380,13 @@
 
       <!-- ABA 1 DO CLIENTE: PROCESSO, PIPELINE E TIMELINE COM TRADUTOR IA -->
       <div id="ctab-andamentos" class="client-tab-pane space-y-6">
+        <div id="portal-docs-pending-banner"></div>
         <div id="portal-processos-container" class="space-y-6"></div>
       </div>
 
       <!-- ABA 2 DO CLIENTE: DOCUMENTOS DISPONIBILIZADOS PELA ADVOGADA -->
       <div id="ctab-documentos" class="client-tab-pane hidden space-y-4">
+        <div id="portal-upload-section"></div>
         <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-stone-200/90 dark:border-slate-800 shadow-xs">
           <h2 id="portal-docs-heading" class="text-base font-bold text-slate-900 dark:text-white mb-1">Documentos Disponibilizados pela Dra. Nathalia Lisboa</h2>
           <p class="text-xs text-slate-500 mb-4">Faça o download seguro de procurações, petições, contratos e decisões do seu processo.</p>
@@ -3199,6 +3201,19 @@
           <p class="text-xs text-slate-700 dark:text-slate-300">${esc(cli.notas_internas || 'Sem notas internas registadas.')}</p>
         </div>
 
+        <!-- Checklist dos documentos obrigatórios enviados pelo cliente -->
+        <div id="admin-client-docs-checklist" class="pt-4 border-t border-stone-200 dark:border-slate-800">
+          <div class="text-xs font-bold uppercase text-slate-500 mb-2">Documentos do Cliente</div>
+          <div class="flex flex-wrap gap-2">
+            ${[['RG', 'RG', true], ['Comprovante de Residência', 'Comprovante de Residência', true], ['Telas / Prints', 'Telas / Prints', false], ['Faturas', 'Faturas', false]].map(([cat, label, req]) => {
+              const n = cliAnexos.filter(a => a.categoria === cat).length;
+              const cls = n > 0 ? 'bg-emerald-100 text-emerald-800' : req ? 'bg-rose-100 text-rose-800' : 'bg-stone-200 text-slate-600';
+              const txt = n > 0 ? `Recebido (${n})` : req ? 'Pendente (obrigatório)' : 'Não enviado';
+              return `<span class="px-2.5 py-1 rounded-full text-xs font-bold ${cls}">${esc(label)}: ${txt}</span>`;
+            }).join('')}
+          </div>
+        </div>
+
         <!-- Gestão de Anexos e Ficheiros (Supabase Storage Bucket legal-docs) -->
         <div class="pt-4 border-t border-stone-200 dark:border-slate-800">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -3230,7 +3245,7 @@
                   </div>
                   <div class="min-w-0">
                     <div class="text-xs font-bold text-slate-900 dark:text-white truncate">${esc(a.nome_arquivo)}</div>
-                    <div class="text-xs text-slate-500">${esc(a.categoria)} • ${fmtDate(a.created_at)}</div>
+                    <div class="text-xs text-slate-500">${esc(a.categoria)} • ${fmtDate(a.created_at)}${a.enviado_por_cliente ? ' • <strong class="text-emerald-700 dark:text-emerald-400">Enviado pelo cliente</strong>' : ''}</div>
                   </div>
                 </div>
                 <div class="flex items-center gap-2">
@@ -6695,7 +6710,154 @@
         `;
       }).join('') || `<div class="text-xs text-slate-400 text-center py-6">Nenhuma parcela registada.</div>`;
 
+      // 4. Envio de documentos pelo próprio cliente (RG e Comprovante obrigatórios)
+      renderClientUploadSection();
+      renderClientDocsPendingBanner();
+
       refreshIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // ENVIO DE DOCUMENTOS PELO CLIENTE (RG e Comprovante obrigatórios; Prints e Faturas opcionais)
+    // -------------------------------------------------------------------------
+    const CLIENT_DOC_SLOTS = [
+      { key: 'rg', cat: 'RG', label: 'RG (Identidade)', hint: 'Envie a frente e o verso, em foto nítida ou PDF.', required: true, icon: 'contact' },
+      { key: 'comprovante', cat: 'Comprovante de Residência', label: 'Comprovante de Residência', hint: 'Conta de luz, água, telefone ou banco, de até 90 dias.', required: true, icon: 'home' },
+      { key: 'prints', cat: 'Telas / Prints', label: 'Telas / Prints', hint: 'Capturas de tela de conversas, aplicativos ou sites.', required: false, icon: 'smartphone' },
+      { key: 'faturas', cat: 'Faturas', label: 'Faturas', hint: 'Faturas de cartão, contas ou cobranças.', required: false, icon: 'receipt' }
+    ];
+    const CLIENT_DOC_MAX_BYTES = 10 * 1024 * 1024;
+    const CLIENT_DOC_MIME_BY_EXT = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif' };
+
+    function getClientDocsByCategory(cat) {
+      return (APP.portal.anexos || []).filter(a => a.categoria === cat);
+    }
+
+    function getMissingRequiredClientDocs() {
+      return CLIENT_DOC_SLOTS.filter(s => s.required && getClientDocsByCategory(s.cat).length === 0);
+    }
+
+    function inferClientDocMime(file) {
+      const t = String(file.type || '').toLowerCase();
+      if (/^(application\/pdf|image\/(jpeg|png|webp|heic|heif))$/.test(t)) return t;
+      const ext = String(file.name || '').split('.').pop().toLowerCase();
+      return CLIENT_DOC_MIME_BY_EXT[ext] || '';
+    }
+
+    function renderClientUploadSection() {
+      const box = document.getElementById('portal-upload-section');
+      if (!box) return;
+      const preview = Boolean(APP.previewingClient);
+      const busy = Boolean(APP._clientUploadBusy);
+      const missing = getMissingRequiredClientDocs();
+
+      box.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-stone-200/90 dark:border-slate-800 shadow-xs space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="upload-cloud" class="w-4 h-4 text-[#5C1618] dark:text-[#E5C888]"></i> Enviar Meus Documentos
+            </h2>
+            <p id="client-upload-required-note" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+              Os campos marcados como <strong class="text-rose-700 dark:text-rose-400">Obrigatório</strong> precisam ser enviados. Aceitamos PDF ou foto (até 10 MB cada).
+            </p>
+            ${missing.length === 0 ? `<p class="text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-400 mt-1">Tudo certo: os documentos obrigatórios já foram enviados.</p>` : ''}
+            ${preview ? `<p class="text-xs sm:text-sm font-bold text-amber-700 mt-1">Modo simulação: o envio fica disponível apenas para o cliente logado.</p>` : ''}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${CLIENT_DOC_SLOTS.map(s => {
+              const sent = getClientDocsByCategory(s.cat);
+              const pill = sent.length > 0
+                ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">Enviado (${sent.length})</span>`
+                : s.required
+                  ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800">Obrigatório</span>`
+                  : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-stone-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">Opcional</span>`;
+              return `
+                <div id="client-doc-slot-${s.key}" class="p-4 rounded-2xl border ${s.required && sent.length === 0 ? 'border-rose-300 dark:border-rose-800' : 'border-stone-200 dark:border-slate-800'} bg-stone-50/60 dark:bg-slate-800/40 space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-9 h-9 rounded-xl bg-[#5C1618] text-[#E5C888] flex items-center justify-center shrink-0"><i data-lucide="${s.icon}" class="w-4 h-4"></i></div>
+                      <div class="min-w-0">
+                        <div class="text-sm font-bold text-slate-900 dark:text-white">${esc(s.label)}</div>
+                        <div class="text-xs text-slate-500">${esc(s.hint)}</div>
+                      </div>
+                    </div>
+                    ${pill}
+                  </div>
+                  ${sent.length ? `<ul class="text-xs text-slate-600 dark:text-slate-300 space-y-0.5">${sent.map(a => `<li class="truncate">${esc(a.nome_arquivo)} • ${fmtDate(a.created_at)}</li>`).join('')}</ul>` : ''}
+                  <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-white text-xs sm:text-sm font-bold ${preview || busy ? 'bg-stone-400 cursor-not-allowed' : 'bg-[#5C1618] hover:bg-[#3E0E10] cursor-pointer'}">
+                    <i data-lucide="${busy ? 'loader-2' : 'paperclip'}" class="w-4 h-4 ${busy ? 'animate-spin' : ''}"></i> ${busy ? 'Enviando...' : (sent.length ? 'Enviar outro arquivo' : 'Escolher arquivo')}
+                    <input id="client-upload-input-${s.key}" type="file" class="hidden" multiple accept="application/pdf,image/*" ${preview || busy ? 'disabled' : ''} onchange="handleClientDocUpload(event, '${s.key}')">
+                  </label>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    function renderClientDocsPendingBanner() {
+      const box = document.getElementById('portal-docs-pending-banner');
+      if (!box) return;
+      const missing = APP.previewingClient ? [] : getMissingRequiredClientDocs();
+      if (!missing.length) { box.innerHTML = ''; return; }
+      box.innerHTML = `
+        <div id="client-docs-pending-alert" class="rounded-2xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm text-rose-900 dark:text-rose-200">
+            <strong>Documentos obrigatórios pendentes:</strong> ${missing.map(m => esc(m.label)).join(' e ')}.
+          </div>
+          <button type="button" onclick="switchClientTab('documentos')" class="px-3.5 py-2 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs sm:text-sm font-bold">Enviar agora</button>
+        </div>
+      `;
+    }
+
+    async function handleClientDocUpload(event, key) {
+      const slot = CLIENT_DOC_SLOTS.find(s => s.key === key);
+      const files = Array.from((event.target && event.target.files) || []);
+      if (event.target) event.target.value = '';
+      if (!slot || !files.length) return;
+      const cid = APP.portal && APP.portal.cliente && APP.portal.cliente.id;
+      if (APP.previewingClient || !cid) return showToast('O envio de documentos é feito pelo cliente logado.', 'error');
+      if (APP._clientUploadBusy) return;
+
+      APP._clientUploadBusy = true;
+      renderClientUploadSection();
+      let okCount = 0;
+      try {
+        for (const raw of files) {
+          const mime0 = inferClientDocMime(raw);
+          if (!mime0) { showToast(`"${raw.name}": formato não aceito. Envie PDF ou foto.`, 'error'); continue; }
+          const comp = await compressDocumentBeforeUpload(raw);
+          const file = comp.file;
+          const mime = comp.compressed ? 'image/jpeg' : mime0;
+          if (file.size > CLIENT_DOC_MAX_BYTES) { showToast(`"${raw.name}" passa de 10 MB. Envie um arquivo menor.`, 'error'); continue; }
+
+          const ext = ({ 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif' })[mime] || 'bin';
+          const rand = Math.random().toString(36).slice(2, 8);
+          const path = `clientes/${cid}/enviados/${key}_${Date.now()}_${rand}.${ext}`;
+
+          const { error: upErr } = await storageClient('vault_1').upload(path, file, { cacheControl: '3600', upsert: false, contentType: mime });
+          if (upErr) { showToast(`Não foi possível enviar "${raw.name}". Tente novamente.`, 'error'); continue; }
+
+          const { data, error } = await sb.rpc('legal_client_register_document', {
+            p_token: APP.token, p_tipo: key, p_nome: raw.name, p_storage_path: path, p_tamanho: file.size, p_mime: mime
+          });
+          if (error || !data || !data.ok) { showToast((data && data.error) || 'Não foi possível registrar o documento.', 'error'); continue; }
+          okCount++;
+        }
+      } catch (err) {
+        showToast('Erro no envio: ' + (err.message || err), 'error');
+      } finally {
+        APP._clientUploadBusy = false;
+      }
+      if (okCount > 0) {
+        await loadClientPortalData(null);
+        switchClientTab('documentos');
+        showToast(`${okCount} documento(s) enviado(s) com segurança para o escritório!`);
+      } else {
+        renderClientUploadSection();
+      }
     }
 
     async function enviarDuvidaCliente(andamentoId) {
