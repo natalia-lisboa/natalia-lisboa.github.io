@@ -3491,8 +3491,8 @@
         return;
       }
       const current = Array.isArray(cli.documentos_solicitados) ? cli.documentos_solicitados : [];
-      if (current.length >= 20) {
-        return showToast('Limite de 20 documentos solicitados por cliente.', 'error');
+      if (current.length >= 60) {
+        return showToast('Limite de 60 documentos solicitados por cliente.', 'error');
       }
       const key = `req_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
       const required = !sel || sel.value !== 'false';
