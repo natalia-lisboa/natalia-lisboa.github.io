@@ -587,6 +587,19 @@
             <button type="button" onclick="exportOfficeBackupCSV(); toggleMobileMenu();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#E5C888] bg-white/5 hover:bg-white/15 border border-[#C8A25A]/35 mt-2 transition">
               <span class="flex items-center gap-3"><i data-lucide="download" class="w-4 h-4 text-[#C8A25A]"></i> Baixar Planilha (Backup)</span>
             </button>
+            <div id="mobile-vault-status-card" onclick="openMultiVaultModal(); toggleMobileMenu();" class="mt-2 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-[#C8A25A]/50 cursor-pointer transition space-y-2">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="flex items-center gap-1.5 font-bold text-[#E5C888]"><i data-lucide="hard-drive" class="w-3.5 h-3.5 text-[#C8A25A]"></i> Status do Cofre</span>
+                <span id="mobile-vault-status-badge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-200">0% usado</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden">
+                <div id="mobile-vault-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-[#C8A25A] transition-all duration-500" style="width:0%"></div>
+              </div>
+              <div class="flex items-center justify-between gap-1 text-xs text-rose-100/85 font-mono">
+                <span id="mobile-vault-used">Consumido: 0 MB</span>
+                <span id="mobile-vault-free">Faltando: 1024 MB</span>
+              </div>
+            </div>
           </nav>
         </div>
 
@@ -683,7 +696,20 @@
           <button type="button" onclick="exportOfficeBackupCSV()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#E5C888] bg-white/5 hover:bg-white/15 border border-[#C8A25A]/35 transition">
             <span class="flex items-center gap-3"><i data-lucide="download" class="w-4 h-4 text-[#C8A25A]"></i> Baixar Planilha (Backup)</span>
           </button>
-        </div>
+          <div id="sidebar-vault-status-card" onclick="openMultiVaultModal()" title="Clique para gerenciar o Cofre de Documentos" class="mt-2.5 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-[#C8A25A]/50 cursor-pointer transition space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="flex items-center gap-1.5 font-bold text-[#E5C888]"><i data-lucide="hard-drive" class="w-3.5 h-3.5 text-[#C8A25A]"></i> Status do Cofre</span>
+              <span id="sidebar-vault-status-badge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-200">0% usado</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden">
+              <div id="sidebar-vault-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-[#C8A25A] transition-all duration-500" style="width:0%"></div>
+            </div>
+            <div class="flex items-center justify-between gap-1 text-xs text-rose-100/85 font-mono">
+              <span id="sidebar-vault-used">Consumido: 0 MB</span>
+              <span id="sidebar-vault-free">Faltando: 1024 MB</span>
+            </div>
+          </div>
+                  </div>
       </nav>
 
       <!-- Rodapé da Sidebar -->
@@ -2534,6 +2560,45 @@
       if (bPub) bPub.textContent = pubCount;
       const bPubMob = document.getElementById('badge-publicacoes-mobile');
       if (bPubMob) bPubMob.textContent = pubCount;
+      updateSidebarVaultStatus();
+    }
+
+    function updateSidebarVaultStatus() {
+      const h = (APP.admin && APP.admin.saude_sistema) || {};
+      const st = h.storage_arquivos || {};
+      const totalMb = Math.max(1024, (typeof getVaultPool === 'function' ? getVaultPool().length : 1) * 1024);
+      const usadoMb = Math.max(0, Number(st.usado_mb || 0));
+      const livreMb = Math.max(0, totalMb - usadoMb);
+      const pct = Math.min(100, Math.max(0, Number(((usadoMb / totalMb) * 100).toFixed(1))));
+      const barPct = usadoMb > 0 ? Math.max(3, pct) : 0;
+
+      const isCrit = pct >= 90;
+      const isWarn = pct >= 75 && pct < 90;
+      const statusText = isCrit ? 'Quase cheio' : isWarn ? 'Atenção' : `${pct}% usado`;
+      const badgeCls = isCrit
+        ? 'px-2 py-0.5 rounded-full text-xs font-extrabold bg-rose-500/25 text-rose-200'
+        : isWarn
+        ? 'px-2 py-0.5 rounded-full text-xs font-extrabold bg-amber-500/25 text-amber-200'
+        : 'px-2 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-200';
+      const barCls = isCrit
+        ? 'h-full rounded-full bg-rose-500 transition-all duration-500'
+        : isWarn
+        ? 'h-full rounded-full bg-amber-400 transition-all duration-500'
+        : 'h-full rounded-full bg-gradient-to-r from-emerald-400 to-[#C8A25A] transition-all duration-500';
+
+      const usedFmt = usadoMb >= 1024 ? `${(usadoMb / 1024).toFixed(2)} GB` : `${usadoMb.toFixed(1)} MB`;
+      const freeFmt = livreMb >= 1024 ? `${(livreMb / 1024).toFixed(2)} GB` : `${livreMb.toFixed(1)} MB`;
+
+      ['sidebar', 'mobile'].forEach(prefix => {
+        const badge = document.getElementById(`${prefix}-vault-status-badge`);
+        const bar = document.getElementById(`${prefix}-vault-bar`);
+        const usedEl = document.getElementById(`${prefix}-vault-used`);
+        const freeEl = document.getElementById(`${prefix}-vault-free`);
+        if (badge) { badge.textContent = statusText; badge.className = badgeCls; }
+        if (bar) { bar.style.width = `${barPct}%`; bar.className = barCls; }
+        if (usedEl) usedEl.textContent = `Consumido: ${usedFmt}`;
+        if (freeEl) freeEl.textContent = `Faltando: ${freeFmt}`;
+      });
     }
 
     function switchAdminView(viewName) {
