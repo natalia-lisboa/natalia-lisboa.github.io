@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; connect-src 'self' https://zlnaushxdvuznlwmongk.supabase.co wss://zlnaushxdvuznlwmongk.supabase.co https://api-publica.datajud.cnj.jus.br https://comunicaapi.pje.jus.br https://challenges.cloudflare.com;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; connect-src 'self' https://zlnaushxdvuznlwmongk.supabase.co wss://zlnaushxdvuznlwmongk.supabase.co https://api-publica.datajud.cnj.jus.br https://comunicaapi.pje.jus.br https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self';">
   <title>Nathalia Lisboa — Advocacia & Assistência Jurídica | Plataforma LegalTech</title>
   <!-- PWA & Atalho Nativo na Tela de Início do iPhone (iOS Web Clip) -->
   <meta name="application-name" content="Nathalia Lisboa">
@@ -49,8 +49,8 @@
     })();
   </script>
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind CSS CDN (versão fixada + SRI) -->
+  <script src="https://cdn.jsdelivr.net/npm/tailwindcss-cdn@3.4.10/tailwindcss.js" integrity="sha384-cqoPWRPexlPol6Nnsc9Gt050DVIPQMSL4jB2ufKvIBxN7mo6FoC439ixYPCAAPq7" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -77,12 +77,12 @@
     }
   </script>
 
-  <!-- Supabase JS Client v2 -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Chart.js para Motion Graphics -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Supabase JS Client v2 (versão fixada + SRI) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <!-- Lucide Icons (versão fixada + SRI) -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.475.0/dist/umd/lucide.min.js" integrity="sha384-prOTt12iGU6/k2uoXJ3az4BWS2qoxykgxJb6pjfmRK7MYOMnMe7bWWBMPZqxwVks" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <!-- Chart.js para Motion Graphics (versão fixada + SRI) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" integrity="sha384-T/4KgSWuZEPozpPz7rnnp/5lDSnpY1VPJCojf1S81uTHS1E38qgLfMgVsAeRCWc4" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <!-- Cloudflare Turnstile Anti-Bot / Anti-Brute-Force (Free Tier) -->
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
@@ -473,7 +473,7 @@
               <i data-lucide="key-round" class="w-4 h-4 text-[#8C6B32] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
               <input id="login-password" type="password" autocomplete="current-password" placeholder="••••••"
                 class="w-full pl-10 pr-10 py-3 rounded-xl border border-stone-300/90 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 shadow-2xs">
-              <button type="button" onclick="const inp=document.getElementById('login-password'); inp.type=inp.type==='password'?'text':'password';"
+              <button type="button" data-action="toggle-pass" data-target="login-password"
                 class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#5C1618] dark:hover:text-slate-200 p-1" title="Mostrar/Ocultar Palavra-passe">
                 <i data-lucide="eye" class="w-4 h-4"></i>
               </button>
@@ -493,7 +493,7 @@
         </form>
 
         <div id="login-install-wrap" class="mt-4">
-          <button id="btn-install-mobile-app" type="button" onclick="openMobileInstallGuide()"
+          <button id="btn-install-mobile-app" type="button" data-action="open-mobile-install-guide"
             class="w-full py-2.5 px-4 rounded-xl bg-[#FAF3E3] hover:bg-[#F3E6C9] dark:bg-slate-800 dark:hover:bg-slate-700 text-[#5C1618] dark:text-[#E5C888] border border-[#C8A25A]/45 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer">
             <i data-lucide="smartphone" class="w-4 h-4 text-[#C8A25A]"></i> Adicionar Atalho na Tela do iPhone / Celular
           </button>
@@ -514,7 +514,7 @@
     <!-- Topbar Mobile (Hambúrguer) -->
     <header class="lg:hidden sticky top-0 z-40 bg-[#3E0E10] text-white px-4 py-3 flex items-center justify-between shadow-md">
       <div class="flex items-center gap-2.5">
-        <button type="button" onclick="toggleMobileMenu()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white" aria-label="Abrir Menu">
+        <button type="button" data-action="toggle-mobile-menu" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white" aria-label="Abrir Menu">
           <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
         <img id="mobile-logo-img" src="data:image/jpeg;base64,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" alt="NL" class="w-8 h-8 rounded-lg bg-white p-0.5 object-contain">
@@ -524,10 +524,10 @@
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <button type="button" onclick="openClientPreviewModal()" class="px-2.5 py-1.5 rounded-lg bg-[#C8A25A] text-[#28080A] font-bold text-xs flex items-center gap-1">
+        <button type="button" data-action="open-client-preview-modal" class="px-2.5 py-1.5 rounded-lg bg-[#C8A25A] text-[#28080A] font-bold text-xs flex items-center gap-1">
           <i data-lucide="eye" class="w-3.5 h-3.5"></i> Portal Cliente
         </button>
-        <button type="button" onclick="handleLogout()" class="p-2 rounded-lg bg-white/10 text-rose-200" title="Sair">
+        <button type="button" data-action="handle-logout" class="p-2 rounded-lg bg-white/10 text-rose-200" title="Sair">
           <i data-lucide="log-out" class="w-4 h-4"></i>
         </button>
       </div>
@@ -535,7 +535,7 @@
 
     <!-- Drawer Mobile Colapsável -->
     <div id="mobile-drawer" class="fixed inset-0 z-50 hidden lg:hidden">
-      <div class="fixed inset-0 bg-black/60 backdrop-blur-xs" onclick="toggleMobileMenu()"></div>
+      <div class="fixed inset-0 bg-black/60 backdrop-blur-xs" data-action="toggle-mobile-menu"></div>
       <aside class="relative w-72 max-w-[85vw] h-full bg-[#3E0E10] text-white flex flex-col justify-between p-5 overflow-y-auto z-10">
         <div>
           <div class="flex items-center justify-between pb-4 border-b border-white/10">
@@ -546,48 +546,48 @@
                 <div id="mobile-drawer-brand-sub" class="text-xs text-rose-200/70">Advocacia & Assistência</div>
               </div>
             </div>
-            <button type="button" onclick="toggleMobileMenu()" class="p-1.5 rounded-lg bg-white/10 text-white">
+            <button type="button" data-action="toggle-mobile-menu" class="p-1.5 rounded-lg bg-white/10 text-white">
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
           </div>
 
           <nav class="mt-5 space-y-1" id="mobile-nav-links">
-            <button type="button" onclick="switchAdminView('dashboard'); toggleMobileMenu();" data-nav="dashboard" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <button type="button" data-action="switch-admin-view" data-view="dashboard" data-close-mobile="1" data-nav="dashboard" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
               <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Visão Geral
             </button>
-            <button type="button" onclick="switchAdminView('caixa-entrada'); toggleMobileMenu();" data-nav="caixa-entrada" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <button type="button" data-action="switch-admin-view" data-view="caixa-entrada" data-close-mobile="1" data-nav="caixa-entrada" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
               <span class="flex items-center gap-3"><i data-lucide="inbox" class="w-4 h-4"></i> Dúvidas do Cliente</span>
               <span id="badge-duvidas-mobile" class="hidden px-2 py-0.5 text-xs rounded-full bg-amber-400 text-slate-950 font-extrabold">0</span>
             </button>
-            <button type="button" onclick="switchAdminView('clientes'); toggleMobileMenu();" data-nav="clientes" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <button type="button" data-action="switch-admin-view" data-view="clientes" data-close-mobile="1" data-nav="clientes" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
               <i data-lucide="users" class="w-4 h-4"></i> Meus Clientes
             </button>
-            <button type="button" onclick="switchAdminView('pipeline'); toggleMobileMenu();" data-nav="pipeline" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <button type="button" data-action="switch-admin-view" data-view="pipeline" data-close-mobile="1" data-nav="pipeline" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
               <i data-lucide="git-commit" class="w-4 h-4"></i> Pipeline & Andamentos
             </button>
-            <button type="button" onclick="switchAdminView('datajud'); toggleMobileMenu();" data-nav="datajud" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <button type="button" data-action="switch-admin-view" data-view="datajud" data-close-mobile="1" data-nav="datajud" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
               <i data-lucide="landmark" class="w-4 h-4"></i> Acompanhamento do Processo
             </button>
-            <button type="button" onclick="switchAdminView('publicacoes'); toggleMobileMenu();" data-nav="publicacoes" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <button type="button" data-action="switch-admin-view" data-view="publicacoes" data-close-mobile="1" data-nav="publicacoes" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
               <span class="flex items-center gap-3"><i data-lucide="newspaper" class="w-4 h-4"></i> Publicações</span>
               <span id="badge-publicacoes-mobile" class="text-xs opacity-75">0</span>
             </button>
-            <button type="button" onclick="switchAdminView('pecas'); toggleMobileMenu();" data-nav="pecas" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <button type="button" data-action="switch-admin-view" data-view="pecas" data-close-mobile="1" data-nav="pecas" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
               <i data-lucide="file-text" class="w-4 h-4"></i> Banco de Peças
             </button>
-            <button type="button" onclick="switchAdminView('kanban'); toggleMobileMenu();" data-nav="kanban" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <button type="button" data-action="switch-admin-view" data-view="kanban" data-close-mobile="1" data-nav="kanban" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
               <i data-lucide="kanban" class="w-4 h-4"></i> Painel de Atividades
             </button>
-            <button type="button" onclick="switchAdminView('financeiro'); toggleMobileMenu();" data-nav="financeiro" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <button type="button" data-action="switch-admin-view" data-view="financeiro" data-close-mobile="1" data-nav="financeiro" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
               <i data-lucide="wallet" class="w-4 h-4"></i> Financeiro & Honorários
             </button>
-            <button type="button" onclick="switchAdminView('acessos'); toggleMobileMenu();" data-nav="acessos" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <button type="button" data-action="switch-admin-view" data-view="acessos" data-close-mobile="1" data-nav="acessos" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
               <i data-lucide="shield-lock" class="w-4 h-4"></i> Acessos dos Clientes (RBAC)
             </button>
-            <button type="button" onclick="exportOfficeBackupCSV(); toggleMobileMenu();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#E5C888] bg-white/5 hover:bg-white/15 border border-[#C8A25A]/35 mt-2 transition">
+            <button type="button" data-action="export-office-backup" data-close-mobile="1" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#E5C888] bg-white/5 hover:bg-white/15 border border-[#C8A25A]/35 mt-2 transition">
               <span class="flex items-center gap-3"><i data-lucide="download" class="w-4 h-4 text-[#C8A25A]"></i> Baixar Planilha (Backup)</span>
             </button>
-            <div id="mobile-vault-status-card" onclick="openMultiVaultModal(); toggleMobileMenu();" class="mt-2 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-[#C8A25A]/50 cursor-pointer transition space-y-2">
+            <div id="mobile-vault-status-card" data-action="open-multi-vault" data-close-mobile="1" class="mt-2 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-[#C8A25A]/50 cursor-pointer transition space-y-2">
               <div class="flex items-center justify-between gap-2 text-xs">
                 <span class="flex items-center gap-1.5 font-bold text-[#E5C888]"><i data-lucide="hard-drive" class="w-3.5 h-3.5 text-[#C8A25A]"></i> Status do Cofre</span>
                 <span id="mobile-vault-status-badge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-200">0% usado</span>
@@ -604,10 +604,10 @@
         </div>
 
         <div class="pt-4 border-t border-white/10 space-y-2">
-          <button type="button" onclick="toggleDarkMode()" class="w-full py-2 px-3 rounded-xl bg-white/10 text-xs font-semibold flex items-center justify-center gap-2">
+          <button type="button" data-action="toggle-dark-mode" class="w-full py-2 px-3 rounded-xl bg-white/10 text-xs font-semibold flex items-center justify-center gap-2">
             <i data-lucide="moon" class="w-3.5 h-3.5"></i> Alternar Tema Claro/Escuro
           </button>
-          <button type="button" onclick="handleLogout()" class="w-full py-2 px-3 rounded-xl bg-red-500/20 text-red-200 text-xs font-semibold flex items-center justify-center gap-2">
+          <button type="button" data-action="handle-logout" class="w-full py-2 px-3 rounded-xl bg-red-500/20 text-red-200 text-xs font-semibold flex items-center justify-center gap-2">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Encerrar Sessão
           </button>
         </div>
@@ -615,7 +615,7 @@
     </div>
 
     <!-- Backdrop do Menu Flutuante -->
-    <div id="desktop-sidebar-backdrop" onclick="closeDesktopSidebar(true)" class="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 hidden transition-opacity duration-300"></div>
+    <div id="desktop-sidebar-backdrop" data-action="close-desktop-sidebar" data-force="1" class="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 hidden transition-opacity duration-300"></div>
 
     <!-- Hotspot no canto superior esquerdo para ativar o menu por hover -->
     <div id="desktop-sidebar-hotspot" onmouseenter="openDesktopSidebar()" class="hidden lg:block fixed top-0 left-0 w-8 h-24 z-30 pointer-events-auto" title="Passe o cursor ou clique para abrir o menu"></div>
@@ -627,11 +627,11 @@
         <div class="flex items-center justify-between pb-3">
           <span class="text-xs font-bold uppercase tracking-wider text-[#E5C888]/70">Navegação</span>
           <div class="flex items-center gap-1.5">
-            <button type="button" id="btn-pin-sidebar" onclick="togglePinSidebar()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#E5C888] transition flex items-center gap-1.5 text-xs sm:text-sm" title="Fixar menu aberto">
+            <button type="button" id="btn-pin-sidebar" data-action="toggle-pin-sidebar" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#E5C888] transition flex items-center gap-1.5 text-xs sm:text-sm" title="Fixar menu aberto">
               <i data-lucide="pin" class="w-3.5 h-3.5"></i>
               <span id="pin-sidebar-label" class="text-xs text-white/80">Fixar</span>
             </button>
-            <button type="button" onclick="closeDesktopSidebar(true)" class="p-1.5 rounded-lg bg-white/10 hover:bg-red-500/30 text-rose-200 transition" title="Fechar menu">
+            <button type="button" data-action="close-desktop-sidebar" data-force="1" class="p-1.5 rounded-lg bg-white/10 hover:bg-red-500/30 text-rose-200 transition" title="Fechar menu">
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
           </div>
@@ -645,58 +645,58 @@
 
       <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto overscroll-contain min-h-0">
         <div class="px-3 pb-1.5 text-xs font-bold uppercase tracking-widest text-[#E5C888]/60">Gestão do Escritório</div>
-        <button type="button" onclick="switchAdminView('dashboard')" data-nav="dashboard" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <button type="button" data-action="switch-admin-view" data-view="dashboard" data-nav="dashboard" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
           <span class="flex items-center gap-3"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard em Tempo Real</span>
         </button>
 
-        <button type="button" onclick="switchAdminView('caixa-entrada')" data-nav="caixa-entrada" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <button type="button" data-action="switch-admin-view" data-view="caixa-entrada" data-nav="caixa-entrada" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
           <span class="flex items-center gap-3"><i data-lucide="inbox" class="w-4 h-4"></i> Dúvidas do Cliente</span>
           <span id="badge-duvidas-nav" class="hidden px-2 py-0.5 text-xs rounded-full bg-amber-400 text-slate-950 font-extrabold">0</span>
         </button>
 
-        <button type="button" onclick="switchAdminView('clientes')" data-nav="clientes" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <button type="button" data-action="switch-admin-view" data-view="clientes" data-nav="clientes" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
           <span class="flex items-center gap-3"><i data-lucide="users" class="w-4 h-4"></i> Meus Clientes</span>
           <span id="badge-clientes-nav" class="text-xs sm:text-sm opacity-75">0</span>
         </button>
 
-        <button type="button" onclick="switchAdminView('pipeline')" data-nav="pipeline" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <button type="button" data-action="switch-admin-view" data-view="pipeline" data-nav="pipeline" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
           <span class="flex items-center gap-3"><i data-lucide="git-branch" class="w-4 h-4"></i> Pipeline & Andamentos</span>
         </button>
 
-        <button type="button" onclick="switchAdminView('datajud')" data-nav="datajud" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <button type="button" data-action="switch-admin-view" data-view="datajud" data-nav="datajud" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
           <span class="flex items-center gap-3"><i data-lucide="landmark" class="w-4 h-4"></i> Acompanhamento do Processo</span>
           <span class="px-1.5 py-0.5 text-xs rounded bg-[#C8A25A]/25 text-[#E5C888] font-bold">CNJ</span>
         </button>
 
-        <button type="button" onclick="switchAdminView('publicacoes')" data-nav="publicacoes" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <button type="button" data-action="switch-admin-view" data-view="publicacoes" data-nav="publicacoes" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
           <span class="flex items-center gap-3"><i data-lucide="newspaper" class="w-4 h-4"></i> Publicações</span>
           <span id="badge-publicacoes-nav" class="text-xs sm:text-sm opacity-75">0</span>
         </button>
 
-        <button type="button" onclick="switchAdminView('pecas')" data-nav="pecas" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <button type="button" data-action="switch-admin-view" data-view="pecas" data-nav="pecas" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
           <span class="flex items-center gap-3"><i data-lucide="file-text" class="w-4 h-4"></i> Banco de Peças</span>
           <span id="badge-pecas-nav" class="text-xs sm:text-sm opacity-75">0</span>
         </button>
 
         <div class="pt-3 px-3 pb-1.5 text-xs font-bold uppercase tracking-widest text-[#E5C888]/60">Operação & Finanças</div>
-        <button type="button" onclick="switchAdminView('kanban')" data-nav="kanban" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <button type="button" data-action="switch-admin-view" data-view="kanban" data-nav="kanban" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
           <span class="flex items-center gap-3"><i data-lucide="kanban" class="w-4 h-4"></i> Painel de Atividades</span>
           <span id="badge-kanban-nav" class="text-xs sm:text-sm opacity-75">0</span>
         </button>
 
-        <button type="button" onclick="switchAdminView('financeiro')" data-nav="financeiro" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <button type="button" data-action="switch-admin-view" data-view="financeiro" data-nav="financeiro" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
           <span class="flex items-center gap-3"><i data-lucide="wallet" class="w-4 h-4"></i> Financeiro & Honorários</span>
         </button>
 
-        <button type="button" onclick="switchAdminView('acessos')" data-nav="acessos" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <button type="button" data-action="switch-admin-view" data-view="acessos" data-nav="acessos" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
           <span class="flex items-center gap-3"><i data-lucide="key-round" class="w-4 h-4"></i> Acessos do Cliente (RBAC)</span>
         </button>
 
         <div class="pt-3 mt-2 border-t border-white/10">
-          <button type="button" onclick="exportOfficeBackupCSV()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#E5C888] bg-white/5 hover:bg-white/15 border border-[#C8A25A]/35 transition">
+          <button type="button" data-action="export-office-backup" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#E5C888] bg-white/5 hover:bg-white/15 border border-[#C8A25A]/35 transition">
             <span class="flex items-center gap-3"><i data-lucide="download" class="w-4 h-4 text-[#C8A25A]"></i> Baixar Planilha (Backup)</span>
           </button>
-          <div id="sidebar-vault-status-card" onclick="openMultiVaultModal()" title="Clique para gerenciar o Cofre de Documentos" class="mt-2.5 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-[#C8A25A]/50 cursor-pointer transition space-y-2">
+          <div id="sidebar-vault-status-card" data-action="open-multi-vault" title="Clique para gerenciar o Cofre de Documentos" class="mt-2.5 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-[#C8A25A]/50 cursor-pointer transition space-y-2">
             <div class="flex items-center justify-between gap-2 text-xs">
               <span class="flex items-center gap-1.5 font-bold text-[#E5C888]"><i data-lucide="hard-drive" class="w-3.5 h-3.5 text-[#C8A25A]"></i> Status do Cofre</span>
               <span id="sidebar-vault-status-badge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-200">0% usado</span>
@@ -714,7 +714,7 @@
 
       <!-- Rodapé da Sidebar -->
       <div class="p-4 border-t border-white/10 bg-black/20 space-y-2.5">
-        <button type="button" onclick="openClientPreviewModal()"
+        <button type="button" data-action="open-client-preview-modal"
           class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#C8A25A] to-[#DFB96E] text-[#28080A] font-extrabold text-xs shadow-md hover:brightness-105 transition flex items-center justify-center gap-2">
           <i data-lucide="external-link" class="w-4 h-4"></i> Testar Visão do Cliente
         </button>
@@ -728,10 +728,10 @@
             </div>
           </div>
           <div class="flex items-center gap-1">
-            <button type="button" onclick="toggleDarkMode()" class="p-1.5 rounded-lg hover:bg-white/10 text-rose-200" title="Alternar Tema">
+            <button type="button" data-action="toggle-dark-mode" class="p-1.5 rounded-lg hover:bg-white/10 text-rose-200" title="Alternar Tema">
               <i data-lucide="moon" class="w-4 h-4"></i>
             </button>
-            <button type="button" onclick="handleLogout()" class="p-1.5 rounded-lg hover:bg-red-500/20 text-rose-200" title="Sair">
+            <button type="button" data-action="handle-logout" class="p-1.5 rounded-lg hover:bg-red-500/20 text-rose-200" title="Sair">
               <i data-lucide="log-out" class="w-4 h-4"></i>
             </button>
           </div>
@@ -748,18 +748,18 @@
           <span class="px-2 py-0.5 rounded-md bg-cyan-400/20 text-cyan-300 font-extrabold text-xs uppercase tracking-wider">RPMASTER</span>
           <span id="rpmaster-aviso-text"></span>
         </div>
-        <button type="button" onclick="document.getElementById('rpmaster-aviso-banner').classList.add('hidden')" class="text-indigo-300 hover:text-white text-xs font-bold">Dispensar</button>
+        <button type="button" data-action="hide-element" data-target="rpmaster-aviso-banner" class="text-indigo-300 hover:text-white text-xs font-bold">Dispensar</button>
       </div>
       <!-- Banner de Sessao de Suporte RPMASTER (Impersonate) -->
       <div id="rpmaster-impersonate-banner" class="hidden bg-amber-950 text-amber-100 border-b border-amber-400/30 px-4 sm:px-8 py-2 text-xs font-bold flex flex-wrap items-center justify-between gap-2">
         <span class="flex items-center gap-2"><i data-lucide="shield-alert" class="w-4 h-4 text-amber-300"></i> Sessão de Suporte Auditada RPMASTER ativa nesta aba.</span>
-        <button type="button" onclick="handleLogout()" class="px-2.5 py-1 rounded-lg bg-amber-400 text-amber-950 text-xs font-extrabold">Encerrar Suporte</button>
+        <button type="button" data-action="handle-logout" class="px-2.5 py-1 rounded-lg bg-amber-400 text-amber-950 text-xs font-extrabold">Encerrar Suporte</button>
       </div>
       <!-- Barra Superior Desktop (Liquid Glass + Hierarquia Editorial) -->
       <div class="sticky top-0 z-20 bg-[#F8F5EF]/88 dark:bg-slate-950/88 backdrop-blur-xl border-b border-[#C8A25A]/30 dark:border-slate-800 px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-[0_4px_20px_-6px_rgba(62,14,16,0.05)]">
         <div class="flex items-center gap-3.5">
           <!-- Botão Menu no Canto Superior Esquerdo (Ativa por hover ou clique) -->
-          <button type="button" id="btn-desktop-menu" onclick="toggleDesktopSidebar(event)" onmouseenter="openDesktopSidebar()" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#5C1618] via-[#471012] to-[#340A0C] hover:brightness-110 text-white shadow-[0_6px_16px_-4px_rgba(92,22,24,0.35)] border border-[#C8A25A]/45 flex items-center gap-2 cursor-pointer transition-all group" title="Passe o cursor ou clique para abrir o Menu">
+          <button type="button" id="btn-desktop-menu" data-action="toggle-desktop-sidebar" onmouseenter="openDesktopSidebar()" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#5C1618] via-[#471012] to-[#340A0C] hover:brightness-110 text-white shadow-[0_6px_16px_-4px_rgba(92,22,24,0.35)] border border-[#C8A25A]/45 flex items-center gap-2 cursor-pointer transition-all group" title="Passe o cursor ou clique para abrir o Menu">
             <i data-lucide="menu" class="w-4 h-4 text-[#E5C888] group-hover:scale-110 transition-transform"></i>
             <span class="text-xs font-bold tracking-wide text-[#FAF8F5]">Menu</span>
           </button>
@@ -780,13 +780,13 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <button type="button" onclick="refreshAllData()" class="px-3.5 py-2 rounded-xl border border-[#C8A25A]/35 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-[#FAF5EB] text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 shadow-2xs">
+          <button type="button" data-action="refresh-all-data" class="px-3.5 py-2 rounded-xl border border-[#C8A25A]/35 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-[#FAF5EB] text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 shadow-2xs">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-[#5C1618] dark:text-[#E5C888]"></i> Atualizar Nuvem
           </button>
-          <button type="button" onclick="openClienteModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#5C1618] to-[#3E0E10] hover:brightness-110 text-white text-xs font-bold flex items-center gap-1.5 border border-[#C8A25A]/40 shadow-sm">
+          <button type="button" data-action="open-cliente-modal" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#5C1618] to-[#3E0E10] hover:brightness-110 text-white text-xs font-bold flex items-center gap-1.5 border border-[#C8A25A]/40 shadow-sm">
             <i data-lucide="user-plus" class="w-3.5 h-3.5 text-[#E5C888]"></i> + Novo Cliente
           </button>
-          <button type="button" onclick="openProcessoModal()" class="px-3.5 py-2 rounded-xl border border-[#C8A25A]/60 bg-[#FAF3E3] hover:bg-[#F5E9CE] dark:bg-slate-800 text-[#5C1618] dark:text-[#E5C888] text-xs font-bold flex items-center gap-1.5 shadow-2xs">
+          <button type="button" data-action="open-processo-modal" class="px-3.5 py-2 rounded-xl border border-[#C8A25A]/60 bg-[#FAF3E3] hover:bg-[#F5E9CE] dark:bg-slate-800 text-[#5C1618] dark:text-[#E5C888] text-xs font-bold flex items-center gap-1.5 shadow-2xs">
             <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i> + Processo
           </button>
         </div>
@@ -800,7 +800,7 @@
         <section id="view-dashboard" class="admin-view animate-view space-y-6">
           <!-- 4 Cards KPI Clicáveis (Bento 2.0 Spotlight Cards) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
-            <div onclick="openKpiDrilldown('clientes')" class="nl-bento-card relative overflow-hidden cursor-pointer group bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#C8A25A]/30 dark:border-slate-800">
+            <div data-action="open-kpi-drilldown" data-kpi="clientes" class="nl-bento-card relative overflow-hidden cursor-pointer group bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#C8A25A]/30 dark:border-slate-800">
               <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#5C1618] via-[#8F282C] to-[#C8A25A]"></div>
               <div class="flex items-center justify-between">
                 <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-500">Clientes Ativos</span>
@@ -815,7 +815,7 @@
               </div>
             </div>
 
-            <div onclick="openKpiDrilldown('processos')" class="nl-bento-card relative overflow-hidden cursor-pointer group bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#C8A25A]/30 dark:border-slate-800">
+            <div data-action="open-kpi-drilldown" data-kpi="processos" class="nl-bento-card relative overflow-hidden cursor-pointer group bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#C8A25A]/30 dark:border-slate-800">
               <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#9E7329] via-[#C8A25A] to-[#E5C888]"></div>
               <div class="flex items-center justify-between">
                 <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-500">Processos em Curso</span>
@@ -830,7 +830,7 @@
               </div>
             </div>
 
-            <div onclick="openKpiDrilldown('financeiro')" class="nl-bento-card relative overflow-hidden cursor-pointer group bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#C8A25A]/30 dark:border-slate-800">
+            <div data-action="open-kpi-drilldown" data-kpi="financeiro" class="nl-bento-card relative overflow-hidden cursor-pointer group bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#C8A25A]/30 dark:border-slate-800">
               <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-700 via-emerald-500 to-teal-400"></div>
               <div class="flex items-center justify-between">
                 <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-500">Recebido no Período</span>
@@ -844,7 +844,7 @@
               </div>
             </div>
 
-            <div onclick="openKpiDrilldown('prazos')" class="nl-bento-card relative overflow-hidden cursor-pointer group bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#C8A25A]/30 dark:border-slate-800">
+            <div data-action="open-kpi-drilldown" data-kpi="prazos" class="nl-bento-card relative overflow-hidden cursor-pointer group bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#C8A25A]/30 dark:border-slate-800">
               <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-rose-700 via-rose-500 to-amber-500"></div>
               <div class="flex items-center justify-between">
                 <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-500">Prazos & Audiências (7d)</span>
@@ -894,7 +894,7 @@
                   <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">Prazos Críticos da Semana</h3>
                   <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Agenda processual e tarefas</p>
                 </div>
-                <button type="button" onclick="switchAdminView('kanban')" class="px-2.5 py-1 rounded-lg bg-[#5C1618]/10 hover:bg-[#5C1618] text-[#5C1618] hover:text-white dark:bg-slate-800 dark:text-[#E5C888] text-xs sm:text-sm font-bold transition">Ver Painel →</button>
+                <button type="button" data-action="switch-admin-view" data-view="kanban" class="px-2.5 py-1 rounded-lg bg-[#5C1618]/10 hover:bg-[#5C1618] text-[#5C1618] hover:text-white dark:bg-slate-800 dark:text-[#E5C888] text-xs sm:text-sm font-bold transition">Ver Painel →</button>
               </div>
               <div id="dashboard-prazos-list" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
             </div>
@@ -954,7 +954,7 @@
                 <option value="Fase recursal">Fase recursal</option>
                 <option value="Em execução/concluido">Em execução/concluido</option>
               </select>
-              <button type="button" onclick="openClienteModal()" class="px-4 py-2.5 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold flex items-center gap-1.5">
+              <button type="button" data-action="open-cliente-modal" class="px-4 py-2.5 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold flex items-center gap-1.5">
                 <i data-lucide="user-plus" class="w-4 h-4"></i> Novo Cliente
               </button>
             </div>
@@ -983,16 +983,16 @@
                 <select id="pipeline-processo-select" onchange="onSelectPipelineProcesso(this.value)" class="hidden"></select>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="openAndamentoModal()" class="px-4 py-2.5 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                <button type="button" data-action="open-andamento-modal" class="px-4 py-2.5 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
                   <i data-lucide="plus-circle" class="w-4 h-4"></i> + Registar Despacho / Andamento
                 </button>
-                <button type="button" onclick="syncCurrentProcessWithDataJud()" class="px-3.5 py-2.5 rounded-xl border border-[#C8A25A] bg-[#FDF8EE] dark:bg-slate-800 text-[#5C1618] dark:text-[#E5C888] text-xs font-bold flex items-center gap-1.5">
+                <button type="button" data-action="sync-current-process-datajud" class="px-3.5 py-2.5 rounded-xl border border-[#C8A25A] bg-[#FDF8EE] dark:bg-slate-800 text-[#5C1618] dark:text-[#E5C888] text-xs font-bold flex items-center gap-1.5">
                   <i data-lucide="landmark" class="w-4 h-4"></i> Acompanhamento do Processo
                 </button>
-                <button type="button" onclick="sincronizarProcessoTempoReal(true)" class="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-sm transition">
+                <button type="button" data-action="sync-realtime" data-force="1" class="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-sm transition">
                   <i data-lucide="zap" class="w-4 h-4"></i> Atualizar Agora (Tempo Real)
                 </button>
-                <button type="button" onclick="editCurrentPipelineProcesso()" class="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
+                <button type="button" data-action="edit-current-pipeline-processo" class="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Editar Processo
                 </button>
               </div>
@@ -1043,13 +1043,13 @@
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-2.5">
-                <button type="button" data-rpm-mod="mni_realtime" onclick="openMniConfigModal()"
+                <button type="button" data-rpm-mod="mni_realtime" data-action="open-mni-config-modal"
                   class="px-3.5 py-2.5 rounded-xl border border-[#C8A25A]/60 bg-[#FAF3E3] hover:bg-[#F5E9CE] dark:bg-slate-800 dark:hover:bg-slate-700 text-[#5C1618] dark:text-[#E5C888] text-xs sm:text-sm font-bold flex items-center gap-2 shadow-2xs transition">
                   <i data-lucide="shield-check" class="w-4 h-4 text-[#C8A25A]"></i>
                   <span>Conexão Direta MNI (PJe / Eproc)</span>
                   <span id="mni-header-status-pill" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-stone-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">Configurar</span>
                 </button>
-                <button type="button" id="btn-sync-realtime-now" onclick="sincronizarProcessoTempoReal(true)"
+                <button type="button" id="btn-sync-realtime-now" data-action="sync-realtime" data-force="1"
                   class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-sm transition">
                   <i data-lucide="zap" class="w-4 h-4"></i> Atualizar Agora (Tempo Real)
                 </button>
@@ -1068,7 +1068,7 @@
                   class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm font-mono font-bold">
               </div>
               <div class="md:col-span-3">
-                <button type="button" id="btn-consultar-datajud" onclick="consultarDataJudCNJ()"
+                <button type="button" id="btn-consultar-datajud" data-action="consultar-datajud-cnj"
                   class="w-full py-2.5 px-4 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-md">
                   <i data-lucide="search" class="w-4 h-4"></i> Consultar DataJud
                 </button>
@@ -1144,10 +1144,10 @@
               </select>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="openKanbanColumnModal()" class="px-3.5 py-2.5 rounded-xl border border-[#C8A25A] bg-[#FDF8EE] dark:bg-slate-800 text-[#5C1618] dark:text-[#E5C888] hover:brightness-95 text-xs font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer transition">
+              <button type="button" data-action="open-kanban-column-modal" class="px-3.5 py-2.5 rounded-xl border border-[#C8A25A] bg-[#FDF8EE] dark:bg-slate-800 text-[#5C1618] dark:text-[#E5C888] hover:brightness-95 text-xs font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer transition">
                 <i data-lucide="columns-3" class="w-4 h-4"></i> + Nova Coluna
               </button>
-              <button type="button" onclick="openKanbanModal()" class="px-4 py-2.5 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer transition">
+              <button type="button" data-action="open-kanban-modal" class="px-4 py-2.5 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer transition">
                 <i data-lucide="plus" class="w-4 h-4"></i> + Nova Tarefa / Prazo
               </button>
             </div>
@@ -1193,13 +1193,13 @@
           <!-- Ações Financeiras -->
           <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800">
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="openHonorariosParceladosModal()" class="px-4 py-2.5 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <button type="button" data-action="open-honorarios-modal" class="px-4 py-2.5 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
                 <i data-lucide="calendar-plus" class="w-4 h-4"></i> + Gerar Contrato de Honorários Parcelados
               </button>
-              <button type="button" onclick="openTransacaoModal('Receita')" class="px-3.5 py-2.5 rounded-xl border border-emerald-600/30 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center gap-1.5">
+              <button type="button" data-action="open-transacao-modal" data-tipo="Receita" class="px-3.5 py-2.5 rounded-xl border border-emerald-600/30 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center gap-1.5">
                 <i data-lucide="arrow-up-circle" class="w-4 h-4"></i> + Lançar Receita Avulsa
               </button>
-              <button type="button" onclick="openTransacaoModal('Despesa')" class="px-3.5 py-2.5 rounded-xl border border-rose-600/30 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 text-xs font-bold flex items-center gap-1.5">
+              <button type="button" data-action="open-transacao-modal" data-tipo="Despesa" class="px-3.5 py-2.5 rounded-xl border border-rose-600/30 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 text-xs font-bold flex items-center gap-1.5">
                 <i data-lucide="arrow-down-circle" class="w-4 h-4"></i> + Lançar Despesa / Conta a Pagar
               </button>
             </div>
@@ -1272,7 +1272,7 @@
                   <i data-lucide="upload-cloud" class="w-4 h-4"></i> Upload de Peça (.docx / .pdf)
                   <input type="file" multiple accept=".doc,.docx,.pdf,.odt,.rtf,.txt" class="hidden" onchange="handlePecaFileUploadDirect(event)">
                 </label>
-                <button type="button" onclick="openPecaModeloModal(null)"
+                <button type="button" data-action="open-peca-modelo-modal"
                   class="px-4 py-2.5 rounded-xl bg-[#FAF3E3] hover:bg-[#F5E9CE] dark:bg-slate-800 text-[#5C1618] dark:text-[#E5C888] border border-[#C8A25A]/60 text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-2xs transition">
                   <i data-lucide="plus-circle" class="w-4 h-4"></i> + Criar / Cadastrar Modelo
                 </button>
@@ -1342,7 +1342,7 @@
                   Crie credenciais exclusivas para cada cliente, redefina palavras-passe, suspenda ou revogue acessos instantaneamente.
                 </p>
               </div>
-              <button type="button" onclick="openUserAccessModal()" class="px-4 py-2.5 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <button type="button" data-action="open-user-access-modal" class="px-4 py-2.5 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
                 <i data-lucide="key-round" class="w-4 h-4"></i> + Criar Acesso de Cliente
               </button>
             </div>
@@ -1365,7 +1365,7 @@
         <i data-lucide="eye" class="w-4 h-4"></i>
         <span>MODO DE SIMULAÇÃO DA ADVOGADA — Você está visualizando exatamente o Portal do Cliente: <strong id="preview-client-name">-</strong></span>
       </div>
-      <button type="button" id="admin-preview-back-btn" onclick="exitClientPreview()" class="px-3 py-1 rounded-lg bg-slate-950 text-white text-xs font-bold hover:bg-slate-800">
+      <button type="button" id="admin-preview-back-btn" data-action="exit-client-preview" class="px-3 py-1 rounded-lg bg-slate-950 text-white text-xs font-bold hover:bg-slate-800">
         Voltar ao Painel da Dra. Nathalia
       </button>
     </div>
@@ -1392,7 +1392,7 @@
             class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
             <i data-lucide="message-circle" class="w-4 h-4"></i> Falar com o Escritório
           </a>
-          <button type="button" onclick="handleLogout()"
+          <button type="button" data-action="handle-logout"
             class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-1.5">
             <i data-lucide="log-out" class="w-4 h-4"></i> Sair
           </button>
@@ -1426,15 +1426,15 @@
 
       <!-- Abas de Navegação do Cliente -->
       <div class="flex overflow-x-auto gap-2 bg-stone-200/70 dark:bg-slate-900 p-1.5 rounded-2xl">
-        <button type="button" onclick="switchClientTab('andamentos')" data-ctab="andamentos"
+        <button type="button" data-action="switch-client-tab" data-tab="andamentos" data-ctab="andamentos"
           class="client-tab-btn flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
           <i data-lucide="git-commit" class="w-4 h-4"></i> Meu Processo & Andamentos
         </button>
-        <button type="button" onclick="switchClientTab('documentos')" data-ctab="documentos"
+        <button type="button" data-action="switch-client-tab" data-tab="documentos" data-ctab="documentos"
           class="client-tab-btn flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
           <i data-lucide="file-text" class="w-4 h-4"></i> Meus Documentos (<span id="portal-count-docs">0</span>)
         </button>
-        <button type="button" onclick="switchClientTab('financeiro')" data-ctab="financeiro"
+        <button type="button" data-action="switch-client-tab" data-tab="financeiro" data-ctab="financeiro"
           class="client-tab-btn flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
           <i data-lucide="receipt" class="w-4 h-4"></i> Meus Honorários & Parcelas
         </button>
@@ -1482,7 +1482,7 @@
       <div class="flex-1 min-w-0">
         <div class="flex items-center justify-between gap-2">
           <h4 class="text-sm font-extrabold text-[#5C1618] dark:text-[#E5C888]">Usar como App no iPhone</h4>
-          <button type="button" onclick="dismissIosInstallBanner()" class="text-slate-400 hover:text-slate-700 p-1" aria-label="Fechar">
+          <button type="button" data-action="dismiss-ios-install-banner" class="text-slate-400 hover:text-slate-700 p-1" aria-label="Fechar">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
@@ -1492,10 +1492,10 @@
           e depois em <strong>"Adicionar à Tela de Início"</strong> para abrir em tela cheia.
         </p>
         <div class="flex items-center gap-2 mt-3">
-          <button type="button" onclick="openMobileInstallGuide()" class="px-3 py-1.5 rounded-lg bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold">
+          <button type="button" data-action="open-mobile-install-guide" class="px-3 py-1.5 rounded-lg bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold">
             Ver Passo a Passo
           </button>
-          <button type="button" onclick="dismissIosInstallBanner()" class="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold">
+          <button type="button" data-action="dismiss-ios-install-banner" class="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold">
             Agora não
           </button>
         </div>
@@ -1510,7 +1510,6 @@
     // =========================================================================
     const SUPABASE_URL = 'https://zlnaushxdvuznlwmongk.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_U_vT8rFuKXlwF4_yUlfaUQ_WcXYtcbx';
-    const DATAJUD_PUBLIC_API_KEY = 'cDZHYzlZa0JadVREZDJCendQbXY6SkJlTzNjLV9TRENyQk1RdnFKZGRQdw==';
     let ESCRITORIO_WHATSAPP = '5521981801373';
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -1520,15 +1519,19 @@
 
     // Multi-Cofre Privado (Pool de Cofres Supabase 1 GB + Híbrido Google Drive 15 GB + Compressão Inteligente)
     const _sbVaultClients = {};
+    const _sessionVaultKeys = {};
     function getVaultPool() {
       const base = [{ id: 'vault_1', label: 'Cofre Principal (1 GB)', url: SUPABASE_URL, key: SUPABASE_KEY, bucket: 'legal-docs' }];
       const cfg = (APP.admin && APP.admin.escritorio && APP.admin.escritorio.config_json) || (APP.portal && APP.portal.escritorio && APP.portal.escritorio.config_json) || {};
       const extras = Array.isArray(cfg.extra_vaults) ? cfg.extra_vaults : [];
-      return [...base, ...extras.filter(v => v && v.url && v.key)];
+      const mappedExtras = extras
+        .filter(v => v && v.id && v.url)
+        .map(v => ({ ...v, key: _sessionVaultKeys[v.id] || v.key || '' }));
+      return [...base, ...mappedExtras];
     }
 
     function getActiveUploadVault() {
-      const pool = getVaultPool();
+      const pool = getVaultPool().filter(v => v && v.url && v.key);
       if (pool.length > 1) {
         const st = (APP.systemHealth && APP.systemHealth.storage) || {};
         const extraActive = pool.find(v => v.id !== 'vault_1' && v.prefer_upload);
@@ -1554,7 +1557,11 @@
 
     function storageClient(vaultId = 'vault_1') {
       const pool = getVaultPool();
-      const vault = pool.find(v => v.id === vaultId) || pool[0];
+      const found = pool.find(v => v.id === vaultId);
+      if (vaultId !== 'vault_1' && (!found || !found.url || !found.key)) {
+        return null;
+      }
+      const vault = found || pool[0];
       const cacheKey = `${vault.id}_${APP.token || ''}`;
       if (!_sbVaultClients[cacheKey]) {
         _sbVaultClients[cacheKey] = window.supabase.createClient(vault.url, vault.key, {
@@ -1563,6 +1570,131 @@
         });
       }
       return _sbVaultClients[cacheKey].storage.from(vault.bucket || 'legal-docs');
+    }
+
+    // Validação padronizada de uploads da advogada (máx. 10 MB e 12 tipos permitidos)
+    const ADMIN_DOC_MAX_BYTES = 10 * 1024 * 1024;
+    const ADMIN_ALLOWED_MIME_TYPES = new Set([
+      'application/pdf',
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/heic',
+      'image/heif',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/vnd.oasis.opendocument.text',
+      'application/rtf',
+      'text/rtf',
+      'text/plain'
+    ]);
+    const ADMIN_DOC_MIME_BY_EXT = {
+      pdf: 'application/pdf',
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      webp: 'image/webp',
+      heic: 'image/heic',
+      heif: 'image/heif',
+      doc: 'application/msword',
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      odt: 'application/vnd.oasis.opendocument.text',
+      rtf: 'application/rtf',
+      txt: 'text/plain'
+    };
+
+    function validateAdminUploadFile(file, opts = {}) {
+      if (!file) return { ok: false, error: 'Nenhum arquivo selecionado.' };
+      const rawType = String(file.type || '').split(';')[0].trim().toLowerCase();
+      const nameParts = String(file.name || '').split('.');
+      const ext = nameParts.length > 1 ? nameParts.pop().toLowerCase() : '';
+      const mappedByExt = ADMIN_DOC_MIME_BY_EXT[ext] || '';
+      const mime = ADMIN_ALLOWED_MIME_TYPES.has(rawType) ? rawType : mappedByExt;
+      if (!mime || !mappedByExt) {
+        return { ok: false, error: `Formato não permitido para "${file.name}". Aceitos: PDF, JPG, PNG, WEBP, HEIC, HEIF, DOC, DOCX, ODT, RTF ou TXT.` };
+      }
+      if (!file.size || file.size <= 0) {
+        return { ok: false, error: `O arquivo "${file.name}" está vazio.` };
+      }
+      const skipSize = Boolean(opts.allowOverLimitBeforeCompression && /^image\/(jpeg|png|webp)$/i.test(mime));
+      if (!skipSize && file.size > ADMIN_DOC_MAX_BYTES) {
+        return { ok: false, error: `"${file.name}" excede o limite máximo de 10 MB.` };
+      }
+      if (skipSize && file.size > 50 * 1024 * 1024) {
+        return { ok: false, error: `"${file.name}" é grande demais para otimização local (máx. 10 MB).` };
+      }
+      return { ok: true, mime, ext };
+    }
+
+    const ALLOWED_EXTERNAL_FILE_HOSTS = new Set([
+      'drive.google.com',
+      'docs.google.com',
+      'drive.usercontent.google.com',
+      'onedrive.live.com',
+      '1drv.ms',
+      'dropbox.com',
+      'www.dropbox.com',
+      'dl.dropboxusercontent.com',
+      'app.box.com',
+      'icloud.com',
+      'www.icloud.com',
+      'drive.proton.me'
+    ]);
+
+    function isAllowedExternalFileUrl(rawUrl) {
+      const s = String(rawUrl || '').trim();
+      if (!s || s.length > 2048) return false;
+      try {
+        const u = new URL(s);
+        if (u.protocol !== 'https:') return false;
+        if (u.username || u.password) return false;
+        if (u.port && u.port !== '443') return false;
+        const host = u.hostname.toLowerCase();
+        if (!host || host === 'localhost' || /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(':')) return false;
+        if (ALLOWED_EXTERNAL_FILE_HOSTS.has(host)) return true;
+        if (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.sharepoint\.com$/.test(host)) return true;
+        if (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.jus\.br$/.test(host)) return true;
+        return false;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function parseVaultStoragePath(storagePath) {
+      const sp = String(storagePath || '').trim();
+      if (!sp || sp === 'external_drive') return null;
+      if (sp.startsWith('vault:')) {
+        const parts = sp.split(':');
+        if (parts.length >= 3 && parts[1]) {
+          return { vaultId: parts[1], rawPath: parts.slice(2).join(':') };
+        }
+      }
+      return { vaultId: 'vault_1', rawPath: sp };
+    }
+
+    async function removeStorageFileByPath(storagePath) {
+      const parsed = parseVaultStoragePath(storagePath);
+      if (!parsed || !parsed.rawPath) return;
+      if (parsed.vaultId !== 'vault_1') {
+        // Exclusao server-side para cofres extras (nao depende de chave exposta no front-end)
+        if (APP.token) {
+          try {
+            const { data, error } = await sb.rpc('legal_delete_storage_file', {
+              p_token: APP.token,
+              p_storage_path: storagePath
+            });
+            if (!error && data && data.ok) return;
+          } catch (_) {}
+        }
+        const extraClient = storageClient(parsed.vaultId);
+        if (extraClient) {
+          await extraClient.remove([parsed.rawPath]);
+        }
+        return;
+      }
+      const client = storageClient('vault_1');
+      if (!client) return;
+      await client.remove([parsed.rawPath]);
     }
 
     async function compressDocumentBeforeUpload(file) {
@@ -1614,29 +1746,26 @@
       const a = list.find(x => x.id === anexoId);
       if (!a) return showToast('Documento não encontrado.', 'error');
 
-      // Suporte a Link Híbrido Externo (Google Drive 15 GB / OneDrive / PJe) com validação anti-XSS (apenas https://)
+      // Suporte a Link Híbrido Externo (Google Drive 15 GB / OneDrive / Dropbox / PJe) com allowlist de domínios HTTPS
       if (a.storage_path === 'external_drive' || (a.file_url && /^https:\/\//i.test(String(a.file_url).trim()) && !String(a.file_url).includes('/legal-docs/'))) {
         const extUrl = String(a.file_url || '').trim();
-        if (!/^https:\/\//i.test(extUrl)) return showToast('Link externo inválido. Use um endereço seguro https://', 'error');
+        if (!isAllowedExternalFileUrl(extUrl)) {
+          return showToast('Link externo bloqueado: apenas domínios autorizados (Google Drive, OneDrive, SharePoint, Dropbox, Box, iCloud ou tribunais .jus.br).', 'error');
+        }
         const extWin = window.open(extUrl, '_blank', 'noopener,noreferrer');
         if (!extWin) window.location.href = extUrl;
         return;
       }
 
-      let rawPath = a.storage_path || decodeURIComponent(String(a.file_url || '').split('/legal-docs/')[1] || '');
-      if (!rawPath) return showToast('Documento sem arquivo vinculado.', 'error');
+      const rawRef = a.storage_path || decodeURIComponent(String(a.file_url || '').split('/legal-docs/')[1] || '');
+      const parsed = parseVaultStoragePath(rawRef);
+      if (!parsed || !parsed.rawPath) return showToast('Documento sem arquivo vinculado.', 'error');
 
-      let vaultId = 'vault_1';
-      if (rawPath.startsWith('vault:')) {
-        const parts = rawPath.split(':');
-        if (parts.length >= 3) {
-          vaultId = parts[1];
-          rawPath = parts.slice(2).join(':');
-        }
-      }
+      const client = storageClient(parsed.vaultId);
+      if (!client) return showToast('Cofre de armazenamento indisponível nesta sessão.', 'error');
 
       const win = window.open('', '_blank');
-      const { data, error } = await storageClient(vaultId).createSignedUrl(rawPath, 120);
+      const { data, error } = await client.createSignedUrl(parsed.rawPath, 120);
       if (error || !data || !data.signedUrl) {
         if (win) win.close();
         return showToast('Não foi possível abrir o documento com segurança.', 'error');
@@ -2034,7 +2163,7 @@
         ? 'bg-[#3E0E10] text-[#E5C888] border-[#C8A25A]'
         : 'bg-emerald-800 text-white border-emerald-400';
       el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs font-bold flex items-center justify-between gap-3 animate-view ${colors}`;
-      el.innerHTML = `<span>${esc(msg)}</span><button type="button" onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100">✕</button>`;
+      el.innerHTML = `<span>${esc(msg)}</span><button type="button" data-action="dismiss-toast" class="opacity-75 hover:opacity-100">✕</button>`;
       container.appendChild(el);
       setTimeout(() => { if (el.parentElement) el.remove(); }, 4200);
     }
@@ -2270,13 +2399,6 @@
         localStorage.removeItem('nl_sec_login_attempts');
         localStorage.removeItem('nl_sec_lockout_until');
       } catch (_) {}
-    }
-
-    async function quickLogin(username, password) {
-      resetLoginAttempts();
-      document.getElementById('login-username').value = username;
-      document.getElementById('login-password').value = password;
-      await performLogin(username, password);
     }
 
     async function handleLoginSubmit(e) {
@@ -2724,13 +2846,13 @@
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
                 ${cli.id ? `
-                  <button type="button" onclick="APP.selectedClienteId='${cli.id}'; switchAdminView('clientes');"
+                  <button type="button" data-action="open-cliente-view" data-id="${esc(cli.id)}"
                     class="px-2.5 py-2 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:border-[#C8A25A]" title="Abrir Ficha no CRM">
                     <i data-lucide="user" class="w-3 h-3 inline -mt-0.5 mr-1"></i> CRM
                   </button>
                 ` : ''}
                 ${proc.id ? `
-                  <button type="button" onclick="APP.selectedProcessoId='${proc.id}'; switchAdminView('pipeline');"
+                  <button type="button" data-action="open-processo-pipeline" data-id="${esc(proc.id)}"
                     class="px-2.5 py-2 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:border-[#C8A25A]" title="Abrir Processo no Pipeline">
                     <i data-lucide="scale" class="w-3 h-3 inline -mt-0.5 mr-1"></i> Pipeline
                   </button>
@@ -2739,7 +2861,7 @@
                   class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs">
                   <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Responder no WhatsApp
                 </a>
-                <button type="button" onclick="openResponderDuvidaModal('${d.id}')"
+                <button type="button" data-action="open-responder-duvida" data-id="${esc(d.id)}"
                   class="px-3 py-2 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200">
                   ${d.status === 'Pendente' ? 'Registar Resposta' : 'Editar Resposta'}
                 </button>
@@ -2797,7 +2919,7 @@
       ].sort((a, b) => String(a.data).localeCompare(String(b.data)));
 
       prazosList.innerHTML = combinedPrazos.map(item => `
-        <div onclick="${item.tipo === 'Processo' ? `APP.selectedProcessoId='${item.id}';switchAdminView('pipeline')` : `switchAdminView('kanban')`}"
+        <div ${item.tipo === 'Processo' ? `data-action="open-processo-pipeline" data-id="${esc(item.id)}"` : `data-action="switch-admin-view" data-view="kanban"`}
           class="cursor-pointer p-3 rounded-xl border border-stone-200/80 dark:border-slate-800 hover:border-[#C8A25A] bg-stone-50/70 dark:bg-slate-800/50 flex items-center justify-between gap-2 transition">
           <div class="min-w-0">
             <div class="text-xs font-bold text-slate-800 dark:text-white truncate">${esc(item.titulo)}</div>
@@ -2946,7 +3068,7 @@
         const cnt = (APP.admin.processos || []).filter(p => p.fase_pipeline === ph).length;
         const active = i === phaseIdx;
         return `
-          <button type="button" onclick="openPipelineStageDrilldown(${i})"
+          <button type="button" data-action="open-pipeline-stage-drilldown" data-idx="${i}"
             class="px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${
               active
                 ? 'bg-[#5C1618] text-[#E5C888] border border-[#C8A25A] shadow-2xs'
@@ -2960,7 +3082,7 @@
       const listHtml = items.length === 0
         ? `<div class="p-8 text-center text-sm text-slate-400 bg-stone-50 dark:bg-slate-800/40 rounded-2xl border border-stone-200 dark:border-slate-800">Nenhum processo ou cliente nesta etapa no momento.</div>`
         : items.map((it, idx) => `
-            <div onclick="openClientFromDrilldown('${it.cliId}', '${it.procId}')"
+            <div data-action="open-client-from-drilldown" data-cli-id="${esc(it.cliId)}" data-proc-id="${esc(it.procId)}"
               class="cursor-pointer group p-4 rounded-2xl border border-stone-200 dark:border-slate-800 hover:border-[#C8A25A] bg-white dark:bg-slate-900 hover:bg-[#FDF8EE]/60 dark:hover:bg-slate-800/80 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 transition shadow-2xs">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2">
@@ -2980,7 +3102,7 @@
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 ${it.procId ? `
-                  <button type="button" onclick="event.stopPropagation(); closeModal(); APP.selectedProcessoId='${it.procId}'; switchAdminView('datajud');"
+                  <button type="button" data-action="close-and-open-datajud" data-proc-id="${esc(it.procId)}"
                     class="px-3 py-2 rounded-xl border border-stone-300 dark:border-slate-700 hover:border-[#C8A25A] text-xs font-bold text-slate-700 dark:text-slate-200 transition">
                     Andamentos
                   </button>
@@ -3004,7 +3126,7 @@
               </h3>
               <p class="text-xs text-slate-500">Clique em qualquer nome abaixo para abrir a ficha completa do cliente</p>
             </div>
-            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+            <button type="button" data-action="close-modal" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
           </div>
 
           <div class="flex items-center gap-1.5 overflow-x-auto pb-1.5">
@@ -3031,7 +3153,7 @@
               <div class="text-sm font-bold text-slate-900 dark:text-white">${esc(c.nome)}</div>
               <div class="text-xs text-slate-500">${esc(c.cpf_cnpj)} • Etapa: <strong>${esc(c.etapa_funil)}</strong></div>
             </div>
-            <button type="button" onclick="closeModal(); APP.selectedClienteId='${c.id}'; switchAdminView('clientes');"
+            <button type="button" data-action="close-and-open-cliente" data-id="${esc(c.id)}"
               class="px-3 py-1.5 rounded-xl bg-[#5C1618] text-white text-xs font-bold">Abrir Ficha</button>
           </div>
         `).join('');
@@ -3043,7 +3165,7 @@
               <div class="text-sm font-bold text-slate-900 dark:text-white">${esc(p.titulo_acao)}</div>
               <div class="text-xs text-slate-500">CNJ: ${esc(p.numero_cnj)} • ${esc(p.tribunal)} • Fase: <strong>${esc(p.fase_pipeline)}</strong></div>
             </div>
-            <button type="button" onclick="closeModal(); APP.selectedProcessoId='${p.id}'; switchAdminView('pipeline');"
+            <button type="button" data-action="close-and-open-pipeline" data-id="${esc(p.id)}"
               class="px-3 py-1.5 rounded-xl bg-[#5C1618] text-white text-xs font-bold">Ver Pipeline</button>
           </div>
         `).join('');
@@ -3066,7 +3188,7 @@
               <div class="text-xs font-bold text-slate-900 dark:text-white">${esc(t.titulo)}</div>
               <div class="text-xs sm:text-sm text-slate-500">${esc(t.coluna)} • Vencimento: ${fmtDate(t.data_vencimento)}</div>
             </div>
-            <button type="button" onclick="closeModal(); switchAdminView('kanban');"
+            <button type="button" data-action="close-and-switch-view" data-view="kanban"
               class="px-3 py-1.5 rounded-xl bg-[#5C1618] text-white text-xs font-bold">Ir ao Kanban</button>
           </div>
         `).join('');
@@ -3075,7 +3197,7 @@
       openModal(`
         <div class="flex items-center justify-between pb-4 border-b border-stone-200 dark:border-slate-800">
           <h3 class="text-lg font-bold text-slate-900 dark:text-white">${esc(title)}</h3>
-          <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800">✕</button>
+          <button type="button" data-action="close-modal" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800">✕</button>
         </div>
         <div class="mt-4 space-y-2.5 max-h-96 overflow-y-auto pr-1">${rowsHtml}</div>
       `);
@@ -3106,7 +3228,7 @@
           const procCount = APP.admin.processos.filter(p => p.cliente_id === c.id).length;
           const anxCount = APP.admin.anexos.filter(a => a.cliente_id === c.id).length;
           return `
-            <div onclick="APP.selectedClienteId='${c.id}'; renderClientesView();"
+            <div data-action="select-cliente-render" data-id="${esc(c.id)}"
               class="cursor-pointer p-4 rounded-2xl border transition ${active ? 'bg-[#5C1618] text-white border-[#C8A25A] shadow-md' : 'bg-white dark:bg-slate-900 border-stone-200/80 dark:border-slate-800 hover:border-[#C8A25A]'}">
               <div class="flex items-start justify-between gap-2">
                 <div>
@@ -3165,15 +3287,15 @@
               class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
               <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp Direto
             </a>
-            <button type="button" onclick="previewSpecificClient('${cli.id}')"
+            <button type="button" data-action="preview-specific-client" data-id="${esc(cli.id)}"
               class="px-3 py-2 rounded-xl bg-[#FDF8EE] border border-[#C8A25A] text-[#5C1618] text-xs font-bold flex items-center gap-1">
               <i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver Portal
             </button>
-            <button type="button" onclick="openClienteModal('${cli.id}')"
+            <button type="button" data-action="open-cliente-modal" data-id="${esc(cli.id)}"
               class="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200">
               Editar
             </button>
-            <button type="button" onclick="deleteCliente('${cli.id}')"
+            <button type="button" data-action="delete-cliente" data-id="${esc(cli.id)}"
               class="p-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50" title="Excluir Cliente">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
@@ -3233,7 +3355,7 @@
                 <span class="font-extrabold text-slate-800 dark:text-white flex items-center gap-1.5">
                   <i data-lucide="scale" class="w-3 h-3 inline -mt-0.5 mr-1"></i> Processos & Pipeline (${cliProcessos.length})
                 </span>
-                <button type="button" onclick="openProcessoModal(null, '${cli.id}')"
+                <button type="button" data-action="open-processo-modal" data-cli-id="${esc(cli.id)}"
                   class="px-2.5 py-1 rounded-lg bg-[#5C1618] text-white text-xs font-bold hover:bg-[#3E0E10]">
                   + Novo Processo
                 </button>
@@ -3246,9 +3368,9 @@
                       <div class="text-xs text-slate-500 font-mono truncate">${esc(p.numero_cnj || 'Extrajudicial')} • <strong class="text-[#5C1618] dark:text-[#E5C888]">${esc(p.fase_pipeline)}</strong></div>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                      <button type="button" onclick="APP.selectedProcessoId='${p.id}'; switchAdminView('pipeline');"
+                      <button type="button" data-action="open-processo-pipeline" data-id="${esc(p.id)}"
                         class="px-2 py-1 rounded bg-[#5C1618]/10 text-[#5C1618] dark:bg-slate-700 dark:text-[#E5C888] text-xs font-bold">Pipeline</button>
-                      <button type="button" onclick="APP.selectedProcessoId='${p.id}'; syncCurrentProcessWithDataJud();"
+                      <button type="button" data-action="select-processo-sync-datajud" data-id="${esc(p.id)}"
                         class="px-2 py-1 rounded bg-amber-100 text-amber-900 text-xs font-bold">Acompanhar</button>
                     </div>
                   </div>
@@ -3262,7 +3384,7 @@
                 <span class="font-extrabold text-slate-800 dark:text-white flex items-center gap-1.5">
                   <i data-lucide="clipboard-list" class="w-3.5 h-3.5 inline -mt-0.5 mr-1"></i> Tarefas & Prazos no Kanban (${cliTarefas.length})
                 </span>
-                <button type="button" onclick="openKanbanModal(null, 'A Fazer', '${cli.id}')"
+                <button type="button" data-action="open-kanban-modal" data-col="A Fazer" data-cli-id="${esc(cli.id)}"
                   class="px-2.5 py-1 rounded-lg bg-[#5C1618] text-white text-xs font-bold hover:bg-[#3E0E10]">
                   + Nova Tarefa
                 </button>
@@ -3274,7 +3396,7 @@
                       <div class="font-bold text-slate-900 dark:text-white truncate text-xs sm:text-sm">${esc(t.titulo)}</div>
                       <div class="text-xs text-slate-500">${esc(t.coluna)} • Prioridade: <strong>${esc(t.prioridade)}</strong> ${t.data_vencimento ? `• <i data-lucide="calendar" class="w-3 h-3 inline -mt-0.5 mr-1"></i> ${fmtDate(t.data_vencimento)}` : ''}</div>
                     </div>
-                    <button type="button" onclick="openKanbanModal('${t.id}')"
+                    <button type="button" data-action="open-kanban-modal" data-id="${esc(t.id)}"
                       class="px-2 py-1 rounded bg-stone-200 dark:bg-slate-700 text-slate-800 dark:text-white text-xs font-bold shrink-0">Editar</button>
                   </div>
                 `).join('') || `<div class="text-xs sm:text-sm text-slate-400 py-2">Nenhuma tarefa pendente no Kanban.</div>`}
@@ -3288,11 +3410,11 @@
                   <i data-lucide="wallet" class="w-3.5 h-3.5 inline -mt-0.5 mr-1"></i> Honorários no Financeiro (${cliFin.length} parc.)
                 </span>
                 <div class="flex gap-1">
-                  <button type="button" onclick="openHonorariosParceladosModal('${cli.id}')"
+                  <button type="button" data-action="open-honorarios-modal" data-cli-id="${esc(cli.id)}"
                     class="px-2.5 py-1 rounded-lg bg-[#5C1618] text-white text-xs font-bold hover:bg-[#3E0E10]">
                     + Gerar Contrato
                   </button>
-                  <button type="button" onclick="switchAdminView('financeiro')"
+                  <button type="button" data-action="switch-admin-view" data-view="financeiro"
                     class="px-2 py-1 rounded-lg border border-stone-300 dark:border-slate-700 text-xs font-bold">
                     Ver Aba
                   </button>
@@ -3312,12 +3434,12 @@
                   <i data-lucide="key-round" class="w-3.5 h-3.5 inline -mt-0.5 mr-1"></i> Portal & Dúvidas do Cliente
                 </span>
                 ${cliUser ? `
-                  <button type="button" onclick="openUserAccessModal('${cliUser.id}')"
+                  <button type="button" data-action="open-user-access-modal" data-id="${esc(cliUser.id)}"
                     class="px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 text-xs font-bold">
                     Login: ${esc(cliUser.username)} (${esc(cliUser.status)})
                   </button>
                 ` : `
-                  <button type="button" onclick="openUserAccessModal(null, '${cli.id}')"
+                  <button type="button" data-action="open-user-access-modal" data-cli-id="${esc(cli.id)}"
                     class="px-2.5 py-1 rounded-lg bg-[#5C1618] text-white text-xs font-bold">
                     + Criar Login Portal
                   </button>
@@ -3327,7 +3449,7 @@
                 ${cliDuvidas.length > 0 ? `
                   <div class="flex items-center justify-between p-2 rounded-lg bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200">
                     <span><i data-lucide="inbox" class="w-3.5 h-3.5 inline -mt-0.5 mr-1"></i> <strong>${cliDuvidas.length}</strong> dúvida(s) enviada(s) pelo Portal (${cliDuvidas.filter(d => d.status === 'Pendente').length} pendente)</span>
-                    <button type="button" onclick="switchAdminView('caixa-entrada')" class="px-2 py-1 rounded bg-[#5C1618] text-white text-xs font-bold">Ver Dúvidas</button>
+                    <button type="button" data-action="switch-admin-view" data-view="caixa-entrada" class="px-2 py-1 rounded bg-[#5C1618] text-white text-xs font-bold">Ver Dúvidas</button>
                   </div>
                 ` : `<div class="text-xs sm:text-sm text-slate-400 py-1">Nenhuma dúvida pendente em Dúvidas do Cliente.</div>`}
               </div>
@@ -3361,7 +3483,7 @@
               <option value="true">Obrigatório</option>
               <option value="false">Opcional</option>
             </select>
-            <button type="button" id="btn-admin-add-req-doc" onclick="addClientRequestedDoc('${cli.id}')"
+            <button type="button" id="btn-admin-add-req-doc" data-action="add-client-req-doc" data-cli-id="${esc(cli.id)}"
               class="px-4 py-2 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shrink-0">
               <i data-lucide="plus" class="w-4 h-4"></i> Adicionar
             </button>
@@ -3382,7 +3504,7 @@
                     <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${esc(d.label)}</span>
                     <span class="px-2 py-0.5 rounded-full text-xs font-bold ${statusCls}">${statusTxt}</span>
                   </div>
-                  <button type="button" onclick="removeClientRequestedDoc('${cli.id}', '${esc(d.key)}')" title="Remover documento solicitado"
+                  <button type="button" data-action="remove-client-req-doc" data-cli-id="${esc(cli.id)}" data-key="${esc(d.key)}" title="Remover documento solicitado"
                     class="px-2 py-1 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-1">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remover
                   </button>
@@ -3403,7 +3525,7 @@
               <p class="text-xs sm:text-sm text-slate-500">Controle individualmente quais documentos ficam liberados para download no Portal do Cliente.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="openExternalDriveModal('${cli.id}')"
+              <button type="button" data-action="open-external-drive-modal" data-cli-id="${esc(cli.id)}"
                 class="px-3 py-2 rounded-xl bg-[#FDF8EE] hover:bg-[#F5E8CE] text-[#5C1618] border border-[#C8A25A] text-xs font-bold flex items-center gap-1.5 shadow-xs">
                 <i data-lucide="cloud" class="w-4 h-4"></i> Link Google Drive (+15 GB)
               </button>
@@ -3427,15 +3549,15 @@
                   </div>
                 </div>
                 <div class="flex items-center gap-2">
-                  <button type="button" onclick="toggleAnexoVisibilidade('${a.id}')"
+                  <button type="button" data-action="toggle-anexo-visibilidade" data-id="${esc(a.id)}"
                     class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${a.visivel_cliente ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-stone-200 border-stone-300 text-slate-600'}">
                     ${a.visivel_cliente ? '<i data-lucide="eye" class="w-3 h-3 inline -mt-0.5 mr-1"></i> Visível ao Cliente' : '<i data-lucide="lock" class="w-3 h-3 inline -mt-0.5 mr-1"></i> Só Advogada'}
                   </button>
-                  <button type="button" onclick="openAnexo('${a.id}')"
+                  <button type="button" data-action="open-anexo" data-id="${esc(a.id)}"
                     class="px-2.5 py-1 rounded-lg bg-[#5C1618] text-white text-xs sm:text-sm font-bold flex items-center gap-1">
                     <i data-lucide="download" class="w-3 h-3"></i> Abrir
                   </button>
-                  <button type="button" onclick="deleteRecordById('legal_anexos', '${a.id}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded">
+                  <button type="button" data-action="delete-record" data-table="legal_anexos" data-id="${esc(a.id)}" class="p-1 text-rose-600 hover:bg-rose-50 rounded">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                   </button>
                 </div>
@@ -3449,26 +3571,43 @@
     async function handleFileUploadStorage(event, clienteId) {
       const rawFile = event.target.files?.[0];
       if (!rawFile) return;
+
+      const preCheck = validateAdminUploadFile(rawFile, { allowOverLimitBeforeCompression: true });
+      if (!preCheck.ok) {
+        if (event.target) event.target.value = '';
+        return showToast(preCheck.error, 'error');
+      }
+
       showToast(`Otimizando e enviando "${rawFile.name}" para o Cofre...`, 'info');
 
       try {
         const comp = await compressDocumentBeforeUpload(rawFile);
         const file = comp.file;
+        const finalCheck = validateAdminUploadFile(file);
+        if (!finalCheck.ok) {
+          return showToast(finalCheck.error, 'error');
+        }
+        const finalMime = comp.compressed ? 'image/jpeg' : finalCheck.mime;
+
         const targetVault = getActiveUploadVault();
+        const client = storageClient(targetVault.id);
+        if (!client) throw new Error('Cofre de armazenamento indisponível.');
         const escId = getActiveEscritorioId();
         if (!escId) throw new Error('Escritório da sessão não identificado.');
-        const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        const rand = Math.random().toString(36).slice(2, 8);
+        const safeName = `${Date.now()}_${rand}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
         const rawPath = `${escId}/clientes/${clienteId}/${safeName}`;
         const storedPath = targetVault.id === 'vault_1' ? rawPath : `vault:${targetVault.id}:${rawPath}`;
 
-        const { error: upErr } = await storageClient(targetVault.id).upload(rawPath, file, {
+        const { error: upErr } = await client.upload(rawPath, file, {
           cacheControl: '3600',
-          upsert: true
+          upsert: false,
+          contentType: finalMime
         });
         if (upErr) throw upErr;
 
         const proc = APP.admin.processos.find(p => p.cliente_id === clienteId);
-        await sb.rpc('legal_save_record', {
+        const { data: saveData, error: saveErr } = await sb.rpc('legal_save_record', {
           p_token: APP.token,
           p_table: 'legal_anexos',
           p_record: {
@@ -3479,10 +3618,14 @@
             storage_path: storedPath,
             file_url: '',
             tamanho_bytes: file.size || 0,
-            mime_type: file.type || 'application/pdf',
+            mime_type: finalMime,
             visivel_cliente: true
           }
         });
+        if (saveErr || (saveData && saveData.ok === false)) {
+          try { await removeStorageFileByPath(storedPath); } catch (_) {}
+          throw new Error((saveData && saveData.error) || (saveErr && saveErr.message) || 'Erro ao registrar documento.');
+        }
 
         await loadAdminBundle();
         renderClientesView();
@@ -3494,6 +3637,8 @@
         }
       } catch (err) {
         showToast('Erro no upload: ' + (err.message || err), 'error');
+      } finally {
+        if (event.target) event.target.value = '';
       }
     }
 
@@ -3525,7 +3670,7 @@
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-3 border-t border-stone-200 dark:border-slate-800">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-stone-300 text-xs font-bold">Cancelar</button>
+            <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl border border-stone-300 text-xs font-bold">Cancelar</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold">Vincular Documento (0 MB usados)</button>
           </div>
         </form>
@@ -3537,11 +3682,11 @@
       const nome = document.getElementById('ext-drive-nome').value.trim();
       const cat = document.getElementById('ext-drive-cat').value;
       const url = document.getElementById('ext-drive-url').value.trim();
-      if (!/^https:\/\//i.test(url)) {
-        return showToast('Por segurança, informe um link iniciado por https://', 'error');
+      if (!isAllowedExternalFileUrl(url)) {
+        return showToast('Domínio não permitido. Use links https:// do Google Drive, OneDrive, SharePoint, Dropbox, Box, iCloud ou tribunais (.jus.br).', 'error');
       }
       const proc = APP.admin.processos.find(p => p.cliente_id === clienteId);
-      const { error } = await sb.rpc('legal_save_record', {
+      const { data, error } = await sb.rpc('legal_save_record', {
         p_token: APP.token,
         p_table: 'legal_anexos',
         p_record: {
@@ -3556,7 +3701,9 @@
           visivel_cliente: true
         }
       });
-      if (error) return showToast('Erro ao vincular: ' + error.message, 'error');
+      if (error || (data && data.ok === false)) {
+        return showToast('Erro ao vincular: ' + ((data && data.error) || (error && error.message) || 'Link rejeitado.'), 'error');
+      }
       closeModal();
       await loadAdminBundle();
       renderClientesView();
@@ -3678,7 +3825,7 @@
             const active = p.id === selectedProcId;
             const { autor, reu } = getAutorEReuForProcesso(p, cli);
             return `
-              <button type="button" onclick="${onSelectFnName}('${p.id}')"
+              <button type="button" data-action="select-cliente-caso" data-fn="${esc(onSelectFnName)}" data-id="${esc(p.id)}"
                 class="w-full text-left p-3.5 rounded-xl border transition flex flex-col justify-between gap-1.5 ${
                   active
                     ? 'bg-[#5C1618] text-white border-[#C8A25A] shadow-md ring-2 ring-[#C8A25A]/40'
@@ -3770,7 +3917,7 @@
       document.getElementById('pipeline-steps-bar').innerHTML = PIPELINE_PHASES.map((phase, idx) => {
         const cls = idx === currentIdx ? 'active' : idx < currentIdx ? 'completed' : '';
         return `
-          <div onclick="updateProcessoStage('${proc.id}', '${phase}')" class="nl-pipeline-step ${cls}">
+          <div data-action="update-processo-stage" data-id="${esc(proc.id)}" data-phase="${esc(phase)}" class="nl-pipeline-step ${cls}">
             <div class="text-xs opacity-75">Etapa ${idx + 1}</div>
             <div class="truncate mt-0.5">${esc(phase)}</div>
           </div>
@@ -3804,25 +3951,25 @@
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             ${cli.id ? `
-              <button type="button" onclick="APP.selectedClienteId='${cli.id}'; switchAdminView('clientes');"
+              <button type="button" data-action="open-cliente-view" data-id="${esc(cli.id)}"
                 class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-xs sm:text-sm font-bold hover:border-[#5C1618]">
                 <i data-lucide="user" class="w-3 h-3 inline -mt-0.5 mr-1"></i> Abrir Ficha no CRM
               </button>
-              <button type="button" onclick="previewSpecificClient('${cli.id}')"
+              <button type="button" data-action="preview-specific-client" data-id="${esc(cli.id)}"
                 class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-xs sm:text-sm font-bold hover:border-[#5C1618]">
                 <i data-lucide="eye" class="w-3 h-3 inline -mt-0.5 mr-1"></i> Portal do Cliente
               </button>
             ` : ''}
-            <button type="button" onclick="openKanbanModal(null, 'Pendente de Audiência/Prazo', '${proc.cliente_id}', '${proc.id}')"
+            <button type="button" data-action="open-kanban-modal" data-col="Pendente de Audiência/Prazo" data-cli-id="${esc(proc.cliente_id)}" data-proc-id="${esc(proc.id)}"
               class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-xs sm:text-sm font-bold hover:border-[#5C1618]">
               <i data-lucide="clipboard-list" class="w-3.5 h-3.5 inline -mt-0.5 mr-1"></i> + Prazo no Kanban (${procTarefas.length})
             </button>
-            <button type="button" onclick="openHonorariosParceladosModal('${proc.cliente_id}')"
+            <button type="button" data-action="open-honorarios-modal" data-cli-id="${esc(proc.cliente_id)}"
               class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-xs sm:text-sm font-bold hover:border-[#5C1618]">
               <i data-lucide="wallet" class="w-3.5 h-3.5 inline -mt-0.5 mr-1"></i> Honorários (${procFin.length} parc.)
             </button>
             ${procDuvidas.length > 0 ? `
-              <button type="button" onclick="switchAdminView('caixa-entrada')"
+              <button type="button" data-action="switch-admin-view" data-view="caixa-entrada"
                 class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-bold">
                 <i data-lucide="inbox" class="w-3.5 h-3.5 inline -mt-0.5 mr-1"></i> ${procDuvidas.length} Dúvida(s) na Caixa
               </button>
@@ -4109,7 +4256,7 @@
                       <!-- 4. Ações & Botão Ver Tradução -->
                       <td class="py-4 px-3.5 text-center whitespace-nowrap">
                         <div class="flex flex-col items-center gap-2">
-                          <button type="button" onclick="toggleTraducaoRow('${rowId}')"
+                          <button type="button" data-action="toggle-traducao-row" data-row-id="${esc(rowId)}"
                             class="px-3 py-1.5 rounded-xl bg-[#FAF3E3] hover:bg-[#F5E9CE] dark:bg-slate-800 text-[#5C1618] dark:text-[#E5C888] border border-[#C8A25A]/45 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-2xs hover:scale-102 transition">
                             <i data-lucide="message-square-text" class="w-4 h-4 text-[#C8A25A]"></i>
                             Ver Tradução
@@ -4121,10 +4268,10 @@
 
                           ${options.isPipeline && item.id ? `
                             <div class="flex items-center gap-1.5 mt-0.5">
-                              <button type="button" onclick="openAndamentoModal('${item.id}')" class="px-2.5 py-1 rounded text-xs font-bold border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800">
+                              <button type="button" data-action="open-andamento-modal" data-id="${esc(item.id)}" class="px-2.5 py-1 rounded text-xs font-bold border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800">
                                 Editar
                               </button>
-                              <button type="button" onclick="deleteRecordById('legal_andamentos', '${item.id}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded" title="Excluir">
+                              <button type="button" data-action="delete-record" data-table="legal_andamentos" data-id="${esc(item.id)}" class="p-1 text-rose-600 hover:bg-rose-50 rounded" title="Excluir">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                               </button>
                             </div>
@@ -4158,7 +4305,7 @@
                                 <input type="checkbox" id="trad-visivel-${rowId}" ${isVisible ? 'checked' : ''} class="w-4 h-4 accent-[#5C1618]">
                                 Visível no Portal do Cliente
                               </label>
-                              <button type="button" onclick="toggleTraducaoRow('${rowId}')" class="p-1 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-500" title="Fechar">
+                              <button type="button" data-action="toggle-traducao-row" data-row-id="${esc(rowId)}" class="p-1 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-500" title="Fechar">
                                 <i data-lucide="x" class="w-4 h-4"></i>
                               </button>
                             </div>
@@ -4182,10 +4329,10 @@
                           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#C8A25A]/20">
                             <span class="text-xs text-slate-500">Reflete imediatamente na Área do Cliente</span>
                             <div class="flex items-center gap-2">
-                              <button type="button" onclick="toggleTraducaoRow('${rowId}')" class="px-3.5 py-2 rounded-xl border border-stone-300 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800">
+                              <button type="button" data-action="toggle-traducao-row" data-row-id="${esc(rowId)}" class="px-3.5 py-2 rounded-xl border border-stone-300 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800">
                                 Fechar
                               </button>
-                              <button type="button" onclick="saveTraducaoInline('${item.id || ''}', '${rowId}', ${idx})" class="px-4 py-2 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-xs">
+                              <button type="button" data-action="save-traducao-inline" data-id="${esc(item.id || '')}" data-row-id="${esc(rowId)}" data-idx="${idx}" class="px-4 py-2 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-xs">
                                 <i data-lucide="check" class="w-4 h-4"></i> Salvar
                               </button>
                             </div>
@@ -4956,7 +5103,7 @@
                 </span>
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">${badge}<button type="button" onclick="sincronizarProcessoTempoReal(true)" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition"><i data-lucide="zap" class="w-3.5 h-3.5"></i> Atualizar Agora</button></div>
+            <div class="flex flex-wrap items-center gap-2">${badge}<button type="button" data-action="sync-realtime" data-force="1" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition"><i data-lucide="zap" class="w-3.5 h-3.5"></i> Atualizar Agora</button></div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
@@ -4998,7 +5145,7 @@
               <p class="text-xs text-slate-500">Sincronização automática CNJ ativa • Clique em "Ver Tradução" para editar a explicação ao cliente</p>
             </div>
             ${proc.id ? `
-              <button type="button" onclick="APP.selectedProcessoId='${proc.id}'; openAndamentoModal(null);"
+              <button type="button" data-action="select-processo-open-andamento" data-id="${esc(proc.id)}"
                 class="px-3.5 py-2 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-[#E5C888] text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-2xs transition">
                 <i data-lucide="plus-circle" class="w-4 h-4"></i> + Novo Andamento
               </button>
@@ -5206,31 +5353,7 @@
         }
       }
 
-      // 4. Cartao no Kanban a partir da movimentacao oficial MAIS RECENTE
-      const topMov = movs[0];
-      // Publicações oficiais agora ficam na aba dedicada "Publicações" (não vão automaticamente para o Painel de Atividades)
-      if (false && topMov) {
-        const kanbanTitle = `[DataJud ${parsed.tribunalSigla}] ${topMov.titulo_movimento}`;
-        const hasTask = APP.admin.tarefas_kanban.some(t => t.processo_id === proc.id && t.titulo === kanbanTitle);
-        if (!hasTask) {
-          const { error } = await sb.rpc('legal_save_record', {
-            p_token: APP.token,
-            p_table: 'legal_tarefas_kanban',
-            p_record: {
-              titulo: kanbanTitle,
-              descricao: `Movimentação oficial de ${fmtDate(String(topMov.data_hora).slice(0, 10))}. Processo: ${parsed.formatted || proc.numero_cnj}`,
-              coluna: 'Pendente de Audiência/Prazo',
-              prioridade: 'Média',
-              data_vencimento: proc.proximo_prazo || null,
-              cliente_id: proc.cliente_id,
-              processo_id: proc.id,
-              etiquetas: ['DataJud CNJ', parsed.tribunalSigla],
-              checklist: [{ texto: 'Conferir o teor da movimentação nos autos digitais', feito: false }]
-            }
-          });
-          if (!error) changed = true;
-        }
-      }
+      // Painel de Atividades (Kanban) e estritamente manual — sincronizacoes nao criam cartoes automaticamente.
 
       if (changed) {
         await loadAdminBundle();
@@ -5352,7 +5475,7 @@
                 Conexão Direta MNI 2.2 (PJe / Eproc)
               </h3>
             </div>
-            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800 text-slate-500">
+            <button type="button" data-action="close-modal" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800 text-slate-500">
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
           </div>
@@ -5426,7 +5549,7 @@
                         Status: ${esc(c.ultimo_teste_status || 'Pronta para consulta MNI')}
                       </div>
                     </div>
-                    <button type="button" onclick="deleteMniCredential('${esc(c.id)}')"
+                    <button type="button" data-action="delete-mni-credential" data-id="${esc(c.id)}"
                       class="p-2 rounded-xl border border-rose-200 dark:border-rose-900/50 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 shrink-0" title="Remover Credencial">
                       <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>
@@ -5437,7 +5560,7 @@
           </div>
 
           <div class="flex justify-end pt-2 border-t border-stone-200 dark:border-slate-800">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-stone-300 dark:border-slate-700 text-xs font-bold">Fechar</button>
+            <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl border border-stone-300 dark:border-slate-700 text-xs font-bold">Fechar</button>
           </div>
         </div>
       `);
@@ -5631,7 +5754,7 @@
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 ${g.clienteId !== '__sem_cliente__' ? `
-                  <button type="button" onclick="APP.selectedClienteId='${esc(g.clienteId)}'; switchAdminView('clientes');"
+                  <button type="button" data-action="open-cliente-view" data-id="${esc(g.clienteId)}"
                     class="px-3 py-1.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-[#C8A25A] text-xs font-bold flex items-center gap-1.5 transition">
                     <i data-lucide="user" class="w-3.5 h-3.5"></i> Ficha do Cliente
                   </button>
@@ -5660,12 +5783,12 @@
                       </div>
                       <div class="flex items-center gap-1.5">
                         ${proc.id ? `
-                          <button type="button" onclick="APP.selectedProcessoId='${esc(proc.id)}'; switchAdminView('datajud');"
+                          <button type="button" data-action="open-processo-datajud" data-id="${esc(proc.id)}"
                             class="px-2.5 py-1 rounded-lg border border-stone-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-[#5C1618] flex items-center gap-1 transition">
                             <i data-lucide="landmark" class="w-3 h-3"></i> Ver Processo
                           </button>
                         ` : ''}
-                        <button type="button" onclick="createKanbanTaskFromPublicacao('${esc(a.id)}')"
+                        <button type="button" data-action="create-kanban-from-pub" data-id="${esc(a.id)}"
                           class="px-2.5 py-1 rounded-lg bg-[#FDF8EE] dark:bg-slate-800 border border-[#C8A25A]/60 text-[#5C1618] dark:text-[#E5C888] hover:brightness-95 text-xs font-bold flex items-center gap-1 transition">
                           <i data-lucide="kanban" class="w-3 h-3"></i> Criar Tarefa
                         </button>
@@ -5686,7 +5809,7 @@
 
             ${g.items.length > 4 ? `
               <div class="px-5 py-3 bg-stone-50/60 dark:bg-slate-800/40 border-t border-stone-200/70 dark:border-slate-800 text-center">
-                <button type="button" onclick="toggleClientePublicacoesExpand('${esc(g.clienteId)}')"
+                <button type="button" data-action="toggle-cliente-pub-expand" data-cli-id="${esc(g.clienteId)}"
                   class="text-xs font-extrabold text-[#5C1618] dark:text-[#E5C888] hover:underline">
                   ${isExpanded ? 'Mostrar menos publicações' : `Ver mais ${hiddenCount} publicação(ões) deste cliente (total ${g.items.length})`}
                 </button>
@@ -5731,12 +5854,12 @@
                 <span class="font-mono px-2 py-0.5 rounded-full text-xs sm:text-sm font-bold shrink-0 ${badgeCls}">${tasks.length}</span>
               </div>
               <div class="flex items-center gap-0.5 opacity-80 group-hover/col:opacity-100 transition shrink-0">
-                ${idx > 0 ? `<button type="button" onclick="moveKanbanColumn(${idx}, -1)" class="p-1 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-white" title="Mover coluna para a esquerda"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>` : ''}
-                ${idx < KANBAN_COLUMNS.length - 1 ? `<button type="button" onclick="moveKanbanColumn(${idx}, 1)" class="p-1 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-white" title="Mover coluna para a direita"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>` : ''}
-                <button type="button" onclick="openKanbanColumnModal(${idx})" class="p-1 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-800 text-slate-400 hover:text-[#5C1618] dark:hover:text-[#E5C888]" title="Renomear / Editar Coluna">
+                ${idx > 0 ? `<button type="button" data-action="move-kanban-column" data-idx="${idx}" data-delta="-1" class="p-1 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-white" title="Mover coluna para a esquerda"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>` : ''}
+                ${idx < KANBAN_COLUMNS.length - 1 ? `<button type="button" data-action="move-kanban-column" data-idx="${idx}" data-delta="1" class="p-1 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-white" title="Mover coluna para a direita"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>` : ''}
+                <button type="button" data-action="open-kanban-column-modal" data-idx="${idx}" class="p-1 rounded-lg hover:bg-stone-200 dark:hover:bg-slate-800 text-slate-400 hover:text-[#5C1618] dark:hover:text-[#E5C888]" title="Renomear / Editar Coluna">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
-                ${KANBAN_COLUMNS.length > 1 ? `<button type="button" onclick="deleteKanbanColumn(${idx})" class="p-1 rounded-lg hover:bg-rose-500/15 text-slate-400 hover:text-rose-500" title="Excluir Coluna"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                ${KANBAN_COLUMNS.length > 1 ? `<button type="button" data-action="delete-kanban-column" data-idx="${idx}" class="p-1 rounded-lg hover:bg-rose-500/15 text-slate-400 hover:text-rose-500" title="Excluir Coluna"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
               </div>
             </div>
 
@@ -5744,7 +5867,7 @@
               ${tasks.map(t => renderKanbanCardHtml(t)).join('')}
             </div>
 
-            <button type="button" onclick="openKanbanModal(null, '${safeColAttr}')"
+            <button type="button" data-action="open-kanban-modal" data-col="${safeColAttr}"
               class="mt-3 w-full py-2 rounded-xl border border-dashed border-stone-300 dark:border-slate-700 text-xs font-bold text-slate-500 hover:text-[#5C1618] hover:border-[#5C1618] dark:hover:text-[#E5C888] dark:hover:border-[#C8A25A] transition cursor-pointer">
               + Adicionar Cartão
             </button>
@@ -5753,7 +5876,7 @@
       }).join('');
 
       const addColCardHtml = `
-        <button type="button" onclick="openKanbanColumnModal()"
+        <button type="button" data-action="open-kanban-column-modal"
           class="w-[280px] sm:w-[300px] shrink-0 rounded-2xl p-5 border-2 border-dashed border-stone-300 dark:border-slate-800 hover:border-[#C8A25A] bg-stone-50/50 dark:bg-slate-900/40 hover:bg-[#FDF8EE]/40 dark:hover:bg-slate-900/80 min-h-[200px] flex flex-col items-center justify-center gap-2.5 cursor-pointer transition group">
           <div class="w-11 h-11 rounded-2xl bg-[#5C1618]/10 dark:bg-[#C8A25A]/15 text-[#5C1618] dark:text-[#E5C888] flex items-center justify-center group-hover:scale-110 transition">
             <i data-lucide="plus" class="w-5 h-5"></i>
@@ -5935,7 +6058,7 @@
               <i data-lucide="columns-3" class="w-4 h-4 text-[#C8A25A]"></i>
               ${isEdit ? 'Editar Coluna de Trabalho' : 'Nova Coluna de Trabalho'}
             </h3>
-            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            <button type="button" data-action="close-modal" class="text-slate-400 hover:text-slate-700 dark:hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
           <input type="hidden" id="f-kcol-idx" value="${isEdit ? colIdx : ''}">
           <div class="space-y-3.5 text-xs">
@@ -5954,7 +6077,7 @@
               </div>
               <div class="flex flex-wrap gap-1.5">
                 ${iconChoices.map(ic => `
-                  <button type="button" onclick="selectKanbanColIcon('${ic.key}')"
+                  <button type="button" data-action="select-kanban-col-icon" data-key="${esc(ic.key)}"
                     class="px-2.5 py-1.5 rounded-lg border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 hover:border-[#C8A25A] flex items-center gap-1.5 text-xs sm:text-sm font-semibold cursor-pointer transition">
                     <i data-lucide="${ic.key}" class="w-3.5 h-3.5 text-[#5C1618] dark:text-[#E5C888]"></i>
                     <span>${ic.label}</span>
@@ -5973,12 +6096,12 @@
 
           <div class="flex items-center justify-between pt-3 border-t border-stone-200 dark:border-slate-800">
             ${isEdit && KANBAN_COLUMNS.length > 1 ? `
-              <button type="button" onclick="closeModal(); deleteKanbanColumn(${colIdx});" class="text-xs font-bold text-rose-600 hover:underline">
+              <button type="button" data-action="close-and-delete-kanban-col" data-idx="${colIdx}" class="text-xs font-bold text-rose-600 hover:underline">
                 Excluir Coluna
               </button>
             ` : '<span></span>'}
             <div class="flex gap-2">
-              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-stone-300 dark:border-slate-700 text-xs font-bold">Cancelar</button>
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl border border-stone-300 dark:border-slate-700 text-xs font-bold">Cancelar</button>
               <button type="submit" class="px-5 py-2 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold shadow-sm cursor-pointer">
                 ${isEdit ? 'Salvar Alterações' : '+ Criar Coluna'}
               </button>
@@ -6109,20 +6232,20 @@
             ${t.data_vencimento ? `<span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-stone-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 inline-flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3 text-[#C8A25A]"></i> ${fmtDate(t.data_vencimento)}</span>` : ''}
           </div>
 
-          <div onclick="openKanbanModal('${t.id}')" class="cursor-pointer">
+          <div data-action="open-kanban-modal" data-id="${esc(t.id)}" class="cursor-pointer">
             <h4 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white leading-snug hover:text-[#5C1618] dark:hover:text-[#E5C888]">${esc(t.titulo)}</h4>
             ${t.descricao ? `<p class="text-xs sm:text-sm text-slate-500 mt-1 line-clamp-2">${esc(t.descricao)}</p>` : ''}
           </div>
 
           <div class="flex flex-wrap items-center gap-1 pt-0.5">
             ${cli ? `
-              <button type="button" onclick="APP.selectedClienteId='${cli.id}'; switchAdminView('clientes');"
+              <button type="button" data-action="open-cliente-view" data-id="${esc(cli.id)}"
                 class="text-xs font-bold px-2 py-0.5 rounded-md bg-[#FDF8EE] dark:bg-slate-700 text-[#5C1618] dark:text-[#E5C888] border border-[#C8A25A]/40 truncate max-w-full hover:underline inline-flex items-center gap-1" title="Abrir Ficha no CRM">
                 <i data-lucide="user" class="w-3 h-3 shrink-0"></i> ${esc(cli.nome)}
               </button>
             ` : ''}
             ${proc ? `
-              <button type="button" onclick="APP.selectedProcessoId='${proc.id}'; switchAdminView('pipeline');"
+              <button type="button" data-action="open-processo-pipeline" data-id="${esc(proc.id)}"
                 class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-stone-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 truncate max-w-full hover:underline inline-flex items-center gap-1" title="Abrir Processo no Pipeline">
                 <i data-lucide="scale" class="w-3 h-3 shrink-0 text-[#C8A25A]"></i> ${esc(proc.numero_cnj || proc.titulo_acao)}
               </button>
@@ -6142,7 +6265,7 @@
           ` : ''}
 
           <div class="pt-2 border-t border-stone-100 dark:border-slate-700 flex items-center justify-between gap-1">
-            <button type="button" onclick="openKanbanModal('${t.id}')" class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:underline">Editar</button>
+            <button type="button" data-action="open-kanban-modal" data-id="${esc(t.id)}" class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:underline">Editar</button>
             <select onchange="moveKanbanTask('${t.id}', this.value)" class="text-xs bg-stone-100 dark:bg-slate-700 rounded px-1.5 py-0.5 font-semibold">
               ${KANBAN_COLUMNS.map(c => `<option value="${c.id}" ${c.id === t.coluna ? 'selected' : ''}>${esc(c.id)}</option>`).join('')}
             </select>
@@ -6263,9 +6386,9 @@
                 <div class="text-xs sm:text-sm text-slate-500">${items.length} parcela(s) registada(s) ${cli.etapa_funil ? `• Fase: ${esc(cli.etapa_funil)}` : ''}</div>
               </div>
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="APP.selectedClienteId='${cid}'; switchAdminView('clientes');"
+                <button type="button" data-action="open-cliente-view" data-id="${esc(cid)}"
                   class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs font-bold"><i data-lucide="user" class="w-3 h-3 inline -mt-0.5 mr-1"></i> CRM</button>
-                ${proc ? `<button type="button" onclick="APP.selectedProcessoId='${proc.id}'; switchAdminView('pipeline');"
+                ${proc ? `<button type="button" data-action="open-processo-pipeline" data-id="${esc(proc.id)}"
                   class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs font-bold"><i data-lucide="scale" class="w-3 h-3 inline -mt-0.5 mr-1"></i> Pipeline</button>` : ''}
                 <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-[#5C1618] text-[#E5C888]">${pct}% Quitado</span>
               </div>
@@ -6333,12 +6456,12 @@
             </td>
             <td class="py-3 px-3 text-right space-x-1 whitespace-nowrap">
               ${f.status !== 'Pago' ? `
-                <button type="button" onclick="darBaixaParcela('${f.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs sm:text-sm font-bold">✓ Baixar Pago</button>
+                <button type="button" data-action="dar-baixa-parcela" data-id="${esc(f.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs sm:text-sm font-bold">✓ Baixar Pago</button>
               ` : ''}
               ${cli && f.status !== 'Pago' ? `
                 <a href="${waCobranca}" target="_blank" class="inline-block px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold" title="Lembrete WhatsApp">WhatsApp</a>
               ` : ''}
-              <button type="button" onclick="deleteRecordById('legal_transacoes_financeiras', '${f.id}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded">✕</button>
+              <button type="button" data-action="delete-record" data-table="legal_transacoes_financeiras" data-id="${esc(f.id)}" class="p-1 text-rose-600 hover:bg-rose-50 rounded">✕</button>
             </td>
           </tr>
         `;
@@ -6566,7 +6689,7 @@
               <i data-lucide="palette" class="w-5 h-5 text-[#C8A25A]"></i>
               Personalizar Identidade do Escritório (White-Label)
             </h3>
-            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+            <button type="button" data-action="close-modal" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
             <div>
@@ -6619,7 +6742,7 @@
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-3 border-t border-stone-200 dark:border-slate-800">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
+            <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-[#5C1618] text-white text-xs font-bold">Salvar Identidade</button>
           </div>
         </form>
@@ -6664,7 +6787,7 @@
               <i data-lucide="building-2" class="w-5 h-5 text-[#C8A25A]"></i>
               Provisionar Novo Escritório Cliente (Multi-Tenant)
             </h3>
-            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+            <button type="button" data-action="close-modal" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
           <p class="text-xs text-slate-500">
             Cria um ambiente 100% isolado no banco de dados para um novo advogado/escritório comprador da sua plataforma.
@@ -6696,7 +6819,7 @@
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-3 border-t border-stone-200 dark:border-slate-800">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
+            <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-[#5C1618] text-white text-xs font-bold">Criar Escritório Isolado</button>
           </div>
         </form>
@@ -6729,21 +6852,17 @@
     async function resolveAnexoDownloadLink(a) {
       if (!a) return '';
       if (a.storage_path === 'external_drive' || (a.file_url && /^https:\/\//i.test(String(a.file_url).trim()) && !String(a.file_url).includes('/legal-docs/'))) {
-        return String(a.file_url || '').trim();
+        const extUrl = String(a.file_url || '').trim();
+        return isAllowedExternalFileUrl(extUrl) ? extUrl : '';
       }
-      let rawPath = a.storage_path || decodeURIComponent(String(a.file_url || '').split('/legal-docs/')[1] || '');
-      if (!rawPath) return '';
-      let vaultId = 'vault_1';
-      if (rawPath.startsWith('vault:')) {
-        const parts = rawPath.split(':');
-        if (parts.length >= 3) {
-          vaultId = parts[1];
-          rawPath = parts.slice(2).join(':');
-        }
-      }
+      const rawRef = a.storage_path || decodeURIComponent(String(a.file_url || '').split('/legal-docs/')[1] || '');
+      const parsed = parseVaultStoragePath(rawRef);
+      if (!parsed || !parsed.rawPath) return '';
+      const client = storageClient(parsed.vaultId);
+      if (!client) return '';
       try {
         // Gera link assinado autenticado sob demanda com validade curta (90s)
-        const { data, error } = await storageClient(vaultId).createSignedUrl(rawPath, 90);
+        const { data, error } = await client.createSignedUrl(parsed.rawPath, 90);
         if (!error && data && data.signedUrl) return data.signedUrl;
       } catch (e) { /* sem fallback para link de longa duracao */ }
       return '';
@@ -6842,22 +6961,22 @@
             </div>
 
             <div class="pt-3 border-t border-stone-200/70 dark:border-slate-700 flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="openUserAccessModal('${u.id}')"
+              <button type="button" data-action="open-user-access-modal" data-id="${esc(u.id)}"
                 class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-xs sm:text-sm font-bold">
                 <i data-lucide="key-round" class="w-3.5 h-3.5 inline -mt-0.5 mr-1"></i> Redefinir Senha
               </button>
               ${u.cliente_id ? `
-                <button type="button" onclick="previewSpecificClient('${u.cliente_id}')"
+                <button type="button" data-action="preview-specific-client" data-id="${esc(u.cliente_id)}"
                   class="px-2.5 py-1.5 rounded-xl bg-[#FDF8EE] border border-[#C8A25A] text-[#5C1618] text-xs sm:text-sm font-bold">
                   <i data-lucide="eye" class="w-3 h-3 inline -mt-0.5 mr-1"></i> Ver Portal
                 </button>
               ` : ''}
               ${u.username !== '@nathalia' ? `
-                <button type="button" onclick="changeUserStatus('${u.id}', '${u.status === 'ativo' ? 'suspenso' : 'ativo'}')"
+                <button type="button" data-action="change-user-status" data-id="${esc(u.id)}" data-status="${u.status === 'ativo' ? 'suspenso' : 'ativo'}"
                   class="px-2.5 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm font-bold">
                   ${u.status === 'ativo' ? 'Suspender' : 'Reativar'}
                 </button>
-                <button type="button" onclick="changeUserStatus('${u.id}', 'revogado')"
+                <button type="button" data-action="change-user-status" data-id="${esc(u.id)}" data-status="revogado"
                   class="px-2.5 py-1.5 rounded-xl border border-rose-300 bg-rose-50 text-rose-800 text-xs sm:text-sm font-bold">
                   Revogar
                 </button>
@@ -6895,12 +7014,12 @@
       const html = `
         <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-slate-800">
           <h3 class="text-base font-bold text-slate-900 dark:text-white">Simular Visão do Portal do Cliente</h3>
-          <button type="button" onclick="closeModal()">✕</button>
+          <button type="button" data-action="close-modal">✕</button>
         </div>
         <p class="text-xs text-slate-500 mt-2 mb-4">Escolha um cliente abaixo para inspecionar exatamente o que ele vê quando entra no Portal Externo:</p>
         <div class="space-y-2">
           ${APP.admin.clientes.map(c => `
-            <button type="button" onclick="closeModal(); previewSpecificClient('${c.id}');"
+            <button type="button" data-action="close-and-preview-client" data-id="${esc(c.id)}"
               class="w-full p-3.5 rounded-2xl border border-stone-200 dark:border-slate-800 hover:border-[#C8A25A] flex items-center justify-between text-left">
               <div>
                 <div class="text-sm font-bold text-slate-900 dark:text-white">${esc(c.nome)}</div>
@@ -7055,7 +7174,7 @@
                               <div class="text-xs sm:text-sm text-slate-500">Esclarecimento em linguagem simples de ${esc(getOfficeBrandMeta().nomeAdv)}</div>
                             </div>
                           </div>
-                          <button type="button" onclick="document.getElementById('ia-exp-${a.id}').classList.toggle('hidden')"
+                          <button type="button" data-action="toggle-element" data-target="ia-exp-${esc(a.id)}"
                             class="px-3 py-1.5 rounded-xl border border-[#C8A25A]/50 bg-white dark:bg-slate-900 text-[#5C1618] dark:text-[#E5C888] text-xs sm:text-sm font-bold hover:bg-[#FDF8EE] transition">
                             Ver / Ocultar Explicação
                           </button>
@@ -7084,7 +7203,7 @@
                         <div class="flex flex-col sm:flex-row gap-2 pt-1">
                           <input id="input-duvida-${a.id}" type="text" placeholder="Ficou com alguma dúvida sobre este andamento? Escreva aqui para o escritório..."
                             class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-[#5C1618]">
-                          <button type="button" onclick="enviarDuvidaCliente('${a.id}')"
+                          <button type="button" data-action="enviar-duvida-cliente" data-id="${esc(a.id)}"
                             class="px-4 py-2.5 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold shrink-0 flex items-center justify-center gap-1.5">
                             <i data-lucide="send" class="w-3.5 h-3.5"></i> Enviar Dúvida
                           </button>
@@ -7115,7 +7234,7 @@
                 <div class="text-xs sm:text-sm text-slate-500">${esc(a.categoria)} • Disponibilizado em ${fmtDate(a.created_at)}</div>
               </div>
             </div>
-            <button type="button" onclick="openAnexo('${a.id}')"
+            <button type="button" data-action="open-anexo" data-id="${esc(a.id)}"
               class="px-3.5 py-2 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold flex items-center gap-1.5 shrink-0">
               <i data-lucide="download" class="w-3.5 h-3.5"></i> Baixar PDF
             </button>
@@ -7318,7 +7437,7 @@
           <div class="text-xs sm:text-sm text-rose-900 dark:text-rose-200">
             <strong>Documentos obrigatórios pendentes:</strong> faltam ${missing.length} envio(s) na aba Meus Documentos.
           </div>
-          <button type="button" onclick="switchClientTab('documentos')" class="px-3.5 py-2 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs sm:text-sm font-bold">Enviar agora</button>
+          <button type="button" data-action="switch-client-tab" data-tab="documentos" class="px-3.5 py-2 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs sm:text-sm font-bold">Enviar agora</button>
         </div>
       `;
     }
@@ -7420,7 +7539,7 @@
         <form onsubmit="saveClienteForm(event)" class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-slate-800">
             <h3 class="text-lg font-bold text-slate-900 dark:text-white">${c.id ? 'Editar Ficha do Cliente' : 'Cadastrar Novo Cliente (Integrado)'}</h3>
-            <button type="button" onclick="closeModal()">✕</button>
+            <button type="button" data-action="close-modal">✕</button>
           </div>
           <input type="hidden" id="f-cli-id" value="${esc(c.id)}">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
@@ -7464,7 +7583,7 @@
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-3 border-t border-stone-200 dark:border-slate-800">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
+            <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-[#5C1618] text-white text-xs font-bold">Salvar Cliente</button>
           </div>
         </form>
@@ -7510,23 +7629,7 @@
             status: 'ativo'
           }
         });
-        await sb.rpc('legal_save_record', {
-          p_token: APP.token,
-          p_table: 'legal_tarefas_kanban',
-          p_record: {
-            titulo: `Triagem Inicial & Procuração — ${rec.nome}`,
-            descricao: `Colher assinatura na procuração ad judicia, contrato de honorários e documentos pessoais de ${rec.nome}.`,
-            coluna: 'A Fazer',
-            prioridade: 'Alta',
-            data_vencimento: new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 10),
-            cliente_id: savedId,
-            etiquetas: ['Novo Cliente', rec.etapa_funil],
-            checklist: [
-              { texto: 'Conferir RG/CPF e comprovante de residência', feito: false },
-              { texto: 'Assinar Procuração e Contrato de Honorários', feito: false }
-            ]
-          }
-        });
+        // Painel de Atividades (Kanban) e 100% manual — cadastro de cliente nao cria cartao automatico.
       } else if (!isNew && savedId) {
         // Sincroniza automaticamente a fase_pipeline dos processos ativos deste cliente se a etapa_funil mudou
         const procs = APP.admin.processos.filter(p => p.cliente_id === savedId);
@@ -7569,7 +7672,7 @@
         <form onsubmit="saveProcessoForm(event)" class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-slate-800">
             <h3 class="text-lg font-bold text-slate-900 dark:text-white">${p.id ? 'Editar Processo & Metadados CNJ' : 'Novo Processo Judicial / Caso (Integrado)'}</h3>
-            <button type="button" onclick="closeModal()">✕</button>
+            <button type="button" data-action="close-modal">✕</button>
           </div>
           <input type="hidden" id="f-proc-id" value="${esc(p.id)}">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
@@ -7635,7 +7738,7 @@
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-3 border-t border-stone-200 dark:border-slate-800">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
+            <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-[#5C1618] text-white text-xs font-bold">Salvar Processo</button>
           </div>
         </form>
@@ -7688,26 +7791,7 @@
             p_record: { ...cli, etapa_funil: rec.fase_pipeline }
           });
         }
-        if (rec.proximo_prazo && savedProcId) {
-          const taskTitle = `Prazo Processual: ${rec.descricao_prazo || rec.titulo_acao}`;
-          const exists = APP.admin.tarefas_kanban.some(t => t.processo_id === savedProcId && t.titulo === taskTitle);
-          if (!exists) {
-            await sb.rpc('legal_save_record', {
-              p_token: APP.token,
-              p_table: 'legal_tarefas_kanban',
-              p_record: {
-                titulo: taskTitle,
-                descricao: `Processo CNJ: ${rec.numero_cnj || 'Em autuação'} (${rec.tribunal}) — ${rec.vara_comarca}`,
-                coluna: 'Pendente de Audiência/Prazo',
-                prioridade: 'Urgente',
-                data_vencimento: rec.proximo_prazo,
-                cliente_id: rec.cliente_id,
-                processo_id: savedProcId,
-                etiquetas: [rec.tribunal || 'Prazo', rec.area_direito || 'Jurídico']
-              }
-            });
-          }
-        }
+        // Painel de Atividades (Kanban) e 100% manual — prazo de processo nao cria cartao automatico.
       }
 
       if (isNew && savedProcId) {
@@ -7754,7 +7838,7 @@
         <form onsubmit="saveAndamentoForm(event)" class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-slate-800">
             <h3 class="text-lg font-bold text-slate-900 dark:text-white">${a.id ? 'Editar Andamento Processual' : 'Registar Novo Despacho / Passo Processual'}</h3>
-            <button type="button" onclick="closeModal()">✕</button>
+            <button type="button" data-action="close-modal">✕</button>
           </div>
           <input type="hidden" id="f-and-id" value="${esc(a.id)}">
           <input type="hidden" id="f-and-proc" value="${esc(a.processo_id)}">
@@ -7779,15 +7863,15 @@
             <div>
               <label class="font-bold block mb-1">Atalhos Rápidos — Andamentos Oficiais CNJ (Clique para preencher):</label>
               <div class="flex flex-wrap gap-1.5 mb-2.5">
-                <button type="button" onclick="applyCanonicalMovementPreset('peticao_autor')" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-950 border border-sky-300 text-xs font-extrabold transition">Juntada de petição (Parte Autora)</button>
-                <button type="button" onclick="applyCanonicalMovementPreset('peticao_reu')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-bold transition">Juntada de petição (Parte Ré)</button>
-                <button type="button" onclick="applyCanonicalMovementPreset('despacho')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold transition">Despacho / Decisão</button>
-                <button type="button" onclick="applyCanonicalMovementPreset('sentenca')" class="px-2.5 py-1 rounded-lg bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-extrabold transition">Sentença</button>
-                <button type="button" onclick="applyCanonicalMovementPreset('transito')" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition">Trânsito em julgado</button>
-                <button type="button" onclick="applyCanonicalMovementPreset('cumprimento')" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-[#E5C888] text-xs font-extrabold transition">Início da execução / Cumprimento da sentença</button>
-                <button type="button" onclick="applyCanonicalMovementPreset('embargos')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-950 border border-rose-300 text-xs font-extrabold transition">Embargos de declaração</button>
-                <button type="button" onclick="applyCanonicalMovementPreset('recurso')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-950 border border-rose-300 text-xs font-extrabold transition">Recurso</button>
-                <button type="button" onclick="applyCanonicalMovementPreset('impugnacao')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-950 border border-rose-300 text-xs font-extrabold transition">Impugnação</button>
+                <button type="button" data-action="apply-canonical-preset" data-preset="peticao_autor" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-950 border border-sky-300 text-xs font-extrabold transition">Juntada de petição (Parte Autora)</button>
+                <button type="button" data-action="apply-canonical-preset" data-preset="peticao_reu" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-bold transition">Juntada de petição (Parte Ré)</button>
+                <button type="button" data-action="apply-canonical-preset" data-preset="despacho" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold transition">Despacho / Decisão</button>
+                <button type="button" data-action="apply-canonical-preset" data-preset="sentenca" class="px-2.5 py-1 rounded-lg bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-extrabold transition">Sentença</button>
+                <button type="button" data-action="apply-canonical-preset" data-preset="transito" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition">Trânsito em julgado</button>
+                <button type="button" data-action="apply-canonical-preset" data-preset="cumprimento" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-[#E5C888] text-xs font-extrabold transition">Início da execução / Cumprimento da sentença</button>
+                <button type="button" data-action="apply-canonical-preset" data-preset="embargos" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-950 border border-rose-300 text-xs font-extrabold transition">Embargos de declaração</button>
+                <button type="button" data-action="apply-canonical-preset" data-preset="recurso" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-950 border border-rose-300 text-xs font-extrabold transition">Recurso</button>
+                <button type="button" data-action="apply-canonical-preset" data-preset="impugnacao" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-950 border border-rose-300 text-xs font-extrabold transition">Impugnação</button>
               </div>
               <label class="font-bold block mb-1">Título do Movimento / Despacho *</label>
               <input id="f-and-titulo" required value="${esc(a.titulo_movimento)}" placeholder="Ex: Juntada de petição pela parte / Despacho / Sentença / Trânsito em julgado"
@@ -7819,7 +7903,7 @@
                   <i data-lucide="message-square-text" class="w-4 h-4"></i>
                   Esclarecimento ao Cliente (Linguagem Acessível):
                 </label>
-                <button type="button" onclick="autoPreviewTranslation(true)" class="px-2.5 py-1 rounded-lg bg-[#5C1618] text-[#E5C888] text-xs font-bold">
+                <button type="button" data-action="auto-preview-translation" data-force="1" class="px-2.5 py-1 rounded-lg bg-[#5C1618] text-[#E5C888] text-xs font-bold">
                   Sugerir Redação Clara
                 </button>
               </div>
@@ -7834,7 +7918,7 @@
           </div>
 
           <div class="flex justify-end gap-2 pt-3 border-t border-stone-200 dark:border-slate-800">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
+            <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-[#5C1618] text-white text-xs font-bold">Salvar e Publicar</button>
           </div>
         </form>
@@ -7965,28 +8049,11 @@
         });
       }
 
-      // Se a advogada preencheu uma providência/prazo no andamento, cria tarefa automática no Kanban!
-      if (prazoSug && !rec.id) {
-        await sb.rpc('legal_save_record', {
-          p_token: APP.token,
-          p_table: 'legal_tarefas_kanban',
-          p_record: {
-            titulo: `Providência: ${prazoSug}`,
-            descricao: `Referente ao andamento "${rec.titulo_movimento}": ${rec.descricao_tecnica}`,
-            coluna: 'Pendente de Audiência/Prazo',
-            prioridade: 'Alta',
-            data_vencimento: new Date(Date.now() + 86400000 * 5).toISOString().slice(0, 10),
-            cliente_id: cliId,
-            processo_id: procId,
-            etiquetas: ['Prazo Andamento', etapaSel]
-          }
-        });
-      }
-
+      // Painel de Atividades (Kanban) e 100% manual — andamentos nao criam cartoes automaticos.
       closeModal();
       await loadAdminBundle();
       renderCurrentAdminView();
-      showToast('Andamento registado e sincronizado com Pipeline, CRM e Kanban!');
+      showToast('Andamento registado e sincronizado com Pipeline e CRM!');
     }
 
     function openResponderDuvidaModal(duvidaId) {
@@ -7997,7 +8064,7 @@
         <form onsubmit="saveRespostaDuvidaForm(event)" class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-slate-800">
             <h3 class="text-base font-bold text-slate-900 dark:text-white">Responder Dúvida de ${esc(cli.nome || 'Cliente')}</h3>
-            <button type="button" onclick="closeModal()">✕</button>
+            <button type="button" data-action="close-modal">✕</button>
           </div>
           <input type="hidden" id="f-duv-id" value="${esc(d.id)}">
           <div class="p-3.5 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs">
@@ -8008,7 +8075,7 @@
             <textarea id="f-duv-resp" required rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800">${esc(d.resposta_advogada || '')}</textarea>
           </div>
           <div class="flex justify-end gap-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
+            <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-[#5C1618] text-white text-xs font-bold">Salvar Resposta</button>
           </div>
         </form>
@@ -8053,7 +8120,7 @@
         <form onsubmit="saveKanbanForm(event)" class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-slate-800">
             <h3 class="text-base font-bold text-slate-900 dark:text-white">${t.id ? 'Editar Cartão Kanban' : 'Nova Tarefa / Prazo no Kanban (Integrado)'}</h3>
-            <button type="button" onclick="closeModal()">✕</button>
+            <button type="button" data-action="close-modal">✕</button>
           </div>
           <input type="hidden" id="f-kan-id" value="${esc(t.id)}">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
@@ -8104,9 +8171,9 @@
             </div>
           </div>
           <div class="flex items-center justify-between pt-3 border-t border-stone-200 dark:border-slate-800">
-            ${t.id ? `<button type="button" onclick="closeModal(); deleteRecordById('legal_tarefas_kanban', '${t.id}');" class="text-xs font-bold text-rose-600">Excluir Cartão</button>` : '<span></span>'}
+            ${t.id ? `<button type="button" data-action="close-and-delete-record" data-table="legal_tarefas_kanban" data-id="${esc(t.id)}" class="text-xs font-bold text-rose-600">Excluir Cartão</button>` : '<span></span>'}
             <div class="flex gap-2">
-              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
               <button type="submit" class="px-5 py-2 rounded-xl bg-[#5C1618] text-white text-xs font-bold">Salvar Cartão</button>
             </div>
           </div>
@@ -8179,7 +8246,7 @@
         <form onsubmit="saveHonorariosParceladosForm(event)" class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-slate-800">
             <h3 class="text-base font-bold text-slate-900 dark:text-white">Gerar Contrato de Honorários Parcelados</h3>
-            <button type="button" onclick="closeModal()">✕</button>
+            <button type="button" data-action="close-modal">✕</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
             <div class="sm:col-span-2">
@@ -8215,7 +8282,7 @@
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-3 border-t border-stone-200 dark:border-slate-800">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
+            <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-[#5C1618] text-white text-xs font-bold">Gerar Parcelas</button>
           </div>
         </form>
@@ -8307,7 +8374,7 @@
         <form onsubmit="saveTransacaoForm(event)" class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-slate-800">
             <h3 class="text-base font-bold text-slate-900 dark:text-white">Novo Lançamento (${esc(tipo)})</h3>
-            <button type="button" onclick="closeModal()">✕</button>
+            <button type="button" data-action="close-modal">✕</button>
           </div>
           <input type="hidden" id="f-tr-tipo" value="${esc(tipo)}">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
@@ -8344,7 +8411,7 @@
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-3 border-t border-stone-200 dark:border-slate-800">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
+            <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-[#5C1618] text-white text-xs font-bold">Salvar</button>
           </div>
         </form>
@@ -8411,7 +8478,7 @@
         <form onsubmit="saveUserAccessForm(event)" class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-slate-800">
             <h3 class="text-base font-bold text-slate-900 dark:text-white">${isEdit ? 'Editar Login / Redefinir Senha de Acesso' : 'Criar Credencial de Acesso para Cliente'}</h3>
-            <button type="button" onclick="closeModal()">✕</button>
+            <button type="button" data-action="close-modal">✕</button>
           </div>
           <input type="hidden" id="f-usr-id" value="${esc(u.id || '')}">
           <div class="space-y-3 text-sm">
@@ -8436,7 +8503,7 @@
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-3 border-t border-stone-200 dark:border-slate-800">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
+            <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-[#5C1618] text-white text-xs font-bold">Salvar Credencial</button>
           </div>
         </form>
@@ -8472,11 +8539,18 @@
     async function deleteRecordById(table, id) {
       if (table === 'legal_anexos') {
         const anx = ((APP.admin && APP.admin.anexos) || []).find(x => x.id === id);
-        if (anx && anx.storage_path) { try { await storageClient().remove([anx.storage_path]); } catch (e) { /* segue com a exclusão do registro */ } }
+        if (anx && anx.storage_path) {
+          try { await removeStorageFileByPath(anx.storage_path); } catch (e) { /* segue com a exclusão do registro */ }
+        }
       } else if (table === 'legal_pecas_modelos') {
         const pm = ((APP.admin && APP.admin.pecas_modelos) || []).find(x => x.id === id);
-        if (pm && pm.storage_path && pm.storage_path !== 'external_drive') {
-          try { await storageClient().remove([pm.storage_path.replace(/^vault:[^:]+:/, '')]); } catch (e) {}
+        if (pm && pm.storage_path) {
+          try { await removeStorageFileByPath(pm.storage_path); } catch (e) {}
+        }
+      } else if (table === 'legal_clientes') {
+        const cliAnexos = ((APP.admin && APP.admin.anexos) || []).filter(x => x.cliente_id === id && x.storage_path);
+        for (const anx of cliAnexos) {
+          try { await removeStorageFileByPath(anx.storage_path); } catch (e) {}
         }
       }
       await sb.rpc('legal_delete_record', {
@@ -8588,24 +8662,24 @@
                 Dados de <strong>${esc(cli.nome)}</strong> prontos para colar na sua peça do Word:
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" onclick="copySelectedClienteField('qualificacao')"
+                <button type="button" data-action="copy-cliente-field" data-field="qualificacao"
                   class="px-3 py-1.5 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-[#E5C888] text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition">
                   <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Qualificação Completa
                 </button>
-                <button type="button" onclick="copySelectedClienteField('nome')"
+                <button type="button" data-action="copy-cliente-field" data-field="nome"
                   class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-xs sm:text-sm font-bold hover:border-[#C8A25A]">
                   Nome
                 </button>
-                <button type="button" onclick="copySelectedClienteField('cpf')"
+                <button type="button" data-action="copy-cliente-field" data-field="cpf"
                   class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-xs sm:text-sm font-bold hover:border-[#C8A25A]">
                   CPF: ${esc(cli.cpf_cnpj || '—')}
                 </button>
-                <button type="button" onclick="copySelectedClienteField('endereco')"
+                <button type="button" data-action="copy-cliente-field" data-field="endereco"
                   class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-xs sm:text-sm font-bold hover:border-[#C8A25A]">
                   Endereço
                 </button>
                 ${proc && proc.numero_cnj ? `
-                  <button type="button" onclick="copySelectedClienteField('cnj')"
+                  <button type="button" data-action="copy-cliente-field" data-field="cnj"
                     class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-xs sm:text-sm font-bold font-mono hover:border-[#C8A25A]">
                     CNJ: ${esc(proc.numero_cnj)}
                   </button>
@@ -8685,14 +8759,14 @@
             <div class="pt-3 border-t border-stone-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
                 ${hasUploadedFile ? `
-                  <button type="button" onclick="downloadPecaArquivo('${p.id}')"
+                  <button type="button" data-action="download-peca-arquivo" data-id="${esc(p.id)}"
                     class="px-3.5 py-2 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition">
                     <i data-lucide="download" class="w-3.5 h-3.5 text-[#E5C888]"></i> Baixar Arquivo (${esc(extBadge)})
                   </button>
                 ` : ''}
 
                 ${hasTemplateText ? `
-                  <button type="button" onclick="downloadPecaWordPreenchida('${p.id}')"
+                  <button type="button" data-action="download-peca-word" data-id="${esc(p.id)}"
                     class="px-3.5 py-2 rounded-xl ${hasUploadedFile ? 'bg-[#FAF3E3] hover:bg-[#F5E9CE] text-[#5C1618] border border-[#C8A25A]/50' : 'bg-[#5C1618] hover:bg-[#3E0E10] text-white'} text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition">
                     <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Baixar no Word (.doc) Preenchido
                   </button>
@@ -8705,11 +8779,11 @@
               </div>
 
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="openPecaModeloModal('${p.id}')"
+                <button type="button" data-action="open-peca-modelo-modal" data-id="${esc(p.id)}"
                   class="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">
                   Ver / Editar
                 </button>
-                <button type="button" onclick="deleteRecordById('legal_pecas_modelos', '${p.id}')"
+                <button type="button" data-action="delete-record" data-table="legal_pecas_modelos" data-id="${esc(p.id)}"
                   class="p-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30" title="Excluir Peça">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
@@ -8752,24 +8826,40 @@
       const files = Array.from(event.target.files || []);
       if (!files.length) return;
       const targetVault = getActiveUploadVault();
+      const client = storageClient(targetVault.id);
+      if (!client) {
+        event.target.value = '';
+        return showToast('Cofre de armazenamento indisponível.', 'error');
+      }
       const escId = getActiveEscritorioId();
-      if (!escId) return showToast('Escritório da sessão não identificado. Recarregue a página.', 'error');
+      if (!escId) {
+        event.target.value = '';
+        return showToast('Escritório da sessão não identificado. Recarregue a página.', 'error');
+      }
 
+      let okCount = 0;
       for (const file of files) {
+        const check = validateAdminUploadFile(file);
+        if (!check.ok) {
+          showToast(check.error, 'error');
+          continue;
+        }
         showToast(`Enviando "${file.name}" para o Banco de Peças...`, 'info');
         try {
-          const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+          const rand = Math.random().toString(36).slice(2, 8);
+          const safeName = `${Date.now()}_${rand}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
           const rawPath = `${escId}/pecas_modelos/${safeName}`;
           const storedPath = targetVault.id === 'vault_1' ? rawPath : `vault:${targetVault.id}:${rawPath}`;
 
-          const { error: upErr } = await storageClient(targetVault.id).upload(rawPath, file, {
+          const { error: upErr } = await client.upload(rawPath, file, {
             cacheControl: '3600',
-            upsert: true
+            upsert: false,
+            contentType: check.mime
           });
           if (upErr) throw upErr;
 
           const cleanTitle = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
-          const { error: saveErr } = await sb.rpc('legal_save_record', {
+          const { data: saveData, error: saveErr } = await sb.rpc('legal_save_record', {
             p_token: APP.token,
             p_table: 'legal_pecas_modelos',
             p_record: {
@@ -8782,19 +8872,25 @@
               storage_path: storedPath,
               file_url: '',
               tamanho_bytes: file.size || 0,
-              mime_type: file.type || 'application/octet-stream'
+              mime_type: check.mime
             }
           });
-          if (saveErr) throw saveErr;
+          if (saveErr || (saveData && saveData.ok === false)) {
+            try { await removeStorageFileByPath(storedPath); } catch (_) {}
+            throw new Error((saveData && saveData.error) || (saveErr && saveErr.message) || 'Erro ao salvar peça.');
+          }
+          okCount++;
         } catch (err) {
           showToast('Erro ao enviar arquivo: ' + (err.message || err), 'error');
         }
       }
 
       event.target.value = '';
-      await loadAdminBundle();
-      renderPecasView();
-      showToast(`${files.length === 1 ? 'Peça enviada' : files.length + ' peças enviadas'} com sucesso para o Banco de Peças!`);
+      if (okCount > 0) {
+        await loadAdminBundle();
+        renderPecasView();
+        showToast(`${okCount === 1 ? 'Peça enviada' : okCount + ' peças enviadas'} com sucesso para o Banco de Peças!`);
+      }
     }
 
     // Anexar ou substituir o arquivo (.docx, .pdf, .doc) em uma peca ja existente
@@ -8804,22 +8900,33 @@
       const p = (APP.admin.pecas_modelos || []).find(x => x.id === pecaId);
       if (!p) return;
 
+      const check = validateAdminUploadFile(file);
+      if (!check.ok) {
+        event.target.value = '';
+        return showToast(check.error, 'error');
+      }
+
       showToast(`Anexando arquivo "${file.name}" em "${p.titulo}"...`, 'info');
       try {
         const targetVault = getActiveUploadVault();
+        const client = storageClient(targetVault.id);
+        if (!client) throw new Error('Cofre de armazenamento indisponível.');
         const escId = getActiveEscritorioId();
         if (!escId) throw new Error('Escritório da sessão não identificado.');
-        const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        const rand = Math.random().toString(36).slice(2, 8);
+        const safeName = `${Date.now()}_${rand}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
         const rawPath = `${escId}/pecas_modelos/${safeName}`;
         const storedPath = targetVault.id === 'vault_1' ? rawPath : `vault:${targetVault.id}:${rawPath}`;
 
-        const { error: upErr } = await storageClient(targetVault.id).upload(rawPath, file, {
+        const { error: upErr } = await client.upload(rawPath, file, {
           cacheControl: '3600',
-          upsert: true
+          upsert: false,
+          contentType: check.mime
         });
         if (upErr) throw upErr;
 
-        const { error: saveErr } = await sb.rpc('legal_save_record', {
+        const oldStoragePath = p.storage_path || '';
+        const { data: saveData, error: saveErr } = await sb.rpc('legal_save_record', {
           p_token: APP.token,
           p_table: 'legal_pecas_modelos',
           p_record: {
@@ -8827,16 +8934,24 @@
             nome_arquivo: file.name,
             storage_path: storedPath,
             tamanho_bytes: file.size || 0,
-            mime_type: file.type || 'application/octet-stream'
+            mime_type: check.mime
           }
         });
-        if (saveErr) throw saveErr;
+        if (saveErr || (saveData && saveData.ok === false)) {
+          try { await removeStorageFileByPath(storedPath); } catch (_) {}
+          throw new Error((saveData && saveData.error) || (saveErr && saveErr.message) || 'Erro ao vincular arquivo.');
+        }
+
+        if (oldStoragePath && oldStoragePath !== storedPath) {
+          try { await removeStorageFileByPath(oldStoragePath); } catch (_) {}
+        }
 
         event.target.value = '';
         await loadAdminBundle();
         renderPecasView();
         showToast(`Arquivo "${file.name}" vinculado com sucesso! Agora basta clicar em Baixar Arquivo.`);
       } catch (err) {
+        event.target.value = '';
         showToast('Erro no upload: ' + (err.message || err), 'error');
       }
     }
@@ -8847,25 +8962,24 @@
       if (!p) return showToast('Peça não encontrada.', 'error');
 
       if (p.storage_path === 'external_drive' || (p.file_url && /^https:\/\//i.test(p.file_url))) {
+        if (!isAllowedExternalFileUrl(p.file_url)) {
+          return showToast('Link externo bloqueado: domínio não autorizado.', 'error');
+        }
         window.open(p.file_url, '_blank', 'noopener,noreferrer');
         return;
       }
 
-      let rawPath = p.storage_path || '';
-      if (!rawPath) {
+      const parsed = parseVaultStoragePath(p.storage_path || '');
+      if (!parsed || !parsed.rawPath) {
         return downloadPecaWordPreenchida(pecaId);
       }
 
-      let vaultId = 'vault_1';
-      if (rawPath.startsWith('vault:')) {
-        const parts = rawPath.split(':');
-        if (parts.length >= 3) {
-          vaultId = parts[1];
-          rawPath = parts.slice(2).join(':');
-        }
+      const client = storageClient(parsed.vaultId);
+      if (!client) {
+        return showToast('Cofre de armazenamento indisponível nesta sessão.', 'error');
       }
 
-      const { data, error } = await storageClient(vaultId).createSignedUrl(rawPath, 300, {
+      const { data, error } = await client.createSignedUrl(parsed.rawPath, 300, {
         download: p.nome_arquivo || true
       });
       if (error || !data || !data.signedUrl) {
@@ -8956,7 +9070,7 @@
             <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">
               ${p.id ? 'Visualizar / Editar Peça do Acervo' : 'Cadastrar Nova Peça / Modelo no Banco de Peças'}
             </h3>
-            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800">✕</button>
+            <button type="button" data-action="close-modal" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800">✕</button>
           </div>
 
           <input type="hidden" id="f-peca-id" value="${esc(p.id)}">
@@ -9002,7 +9116,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
                 <label class="font-bold">Texto-Base / Minuta Editável (Opcional — preenche automaticamente os dados do cliente):</label>
                 ${cli && cli.id ? `
-                  <button type="button" onclick="document.getElementById('f-peca-texto').value = applyClienteVariablesToText(document.getElementById('f-peca-texto').value, getSelectedPecasCliente().cli, getSelectedPecasCliente().proc); showToast('Dados de ${esc(cli.nome)} aplicados no texto!');"
+                  <button type="button" data-action="fill-peca-texto" data-cli-nome="${esc(cli.nome)}"
                     class="px-2.5 py-1 rounded-lg bg-[#5C1618] text-[#E5C888] text-xs sm:text-sm font-bold">
                     Preencher Agora com ${esc(cli.nome.split(' ')[0])}
                   </button>
@@ -9019,14 +9133,14 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-stone-200 dark:border-slate-800">
             <div>
               ${p.conteudo_modelo ? `
-                <button type="button" onclick="copyTextToClipboard(applyClienteVariablesToText(document.getElementById('f-peca-texto').value, getSelectedPecasCliente().cli, getSelectedPecasCliente().proc), 'Texto preenchido copiado para colar no Word!')"
+                <button type="button" data-action="copy-peca-texto"
                   class="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 text-xs font-bold text-slate-700 dark:text-slate-200">
                   Copiar Texto Preenchido
                 </button>
               ` : ''}
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancelar</button>
               <button type="submit" class="px-5 py-2 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold">Salvar no Banco de Peças</button>
             </div>
           </div>
@@ -9046,26 +9160,36 @@
       let storagePath = existing.storage_path || '';
       let tamanhoBytes = existing.tamanho_bytes || 0;
       let mimeType = existing.mime_type || '';
+      let uploadedNewPath = '';
 
       if (file) {
+        const check = validateAdminUploadFile(file);
+        if (!check.ok) {
+          return showToast(check.error, 'error');
+        }
         showToast(`Enviando arquivo "${file.name}"...`, 'info');
         const targetVault = getActiveUploadVault();
+        const client = storageClient(targetVault.id);
+        if (!client) return showToast('Cofre de armazenamento indisponível.', 'error');
         const escId = getActiveEscritorioId();
         if (!escId) return showToast('Escritório da sessão não identificado. Recarregue a página.', 'error');
-        const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        const rand = Math.random().toString(36).slice(2, 8);
+        const safeName = `${Date.now()}_${rand}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
         const rawPath = `${escId}/pecas_modelos/${safeName}`;
         storagePath = targetVault.id === 'vault_1' ? rawPath : `vault:${targetVault.id}:${rawPath}`;
 
-        const { error: upErr } = await storageClient(targetVault.id).upload(rawPath, file, {
+        const { error: upErr } = await client.upload(rawPath, file, {
           cacheControl: '3600',
-          upsert: true
+          upsert: false,
+          contentType: check.mime
         });
         if (upErr) {
           return showToast('Erro no upload do arquivo: ' + (upErr.message || upErr), 'error');
         }
+        uploadedNewPath = storagePath;
         nomeArquivo = file.name;
         tamanhoBytes = file.size || 0;
-        mimeType = file.type || 'application/octet-stream';
+        mimeType = check.mime;
       }
 
       const rec = {
@@ -9082,12 +9206,21 @@
         mime_type: mimeType
       };
 
-      const { error } = await sb.rpc('legal_save_record', {
+      const { data: saveData, error } = await sb.rpc('legal_save_record', {
         p_token: APP.token,
         p_table: 'legal_pecas_modelos',
         p_record: rec
       });
-      if (error) return showToast('Erro ao salvar peça: ' + error.message, 'error');
+      if (error || (saveData && saveData.ok === false)) {
+        if (uploadedNewPath) {
+          try { await removeStorageFileByPath(uploadedNewPath); } catch (_) {}
+        }
+        return showToast('Erro ao salvar peça: ' + ((saveData && saveData.error) || (error && error.message) || 'Falha ao salvar.'), 'error');
+      }
+
+      if (uploadedNewPath && existing.storage_path && existing.storage_path !== uploadedNewPath) {
+        try { await removeStorageFileByPath(existing.storage_path); } catch (_) {}
+      }
 
       closeModal();
       await loadAdminBundle();
@@ -9151,7 +9284,7 @@
           </div>
 
           <div class="flex justify-end gap-2 pt-3 border-t border-stone-200 dark:border-slate-800">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-stone-300 text-xs font-bold">Fechar</button>
+            <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl border border-stone-300 text-xs font-bold">Fechar</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold">+ Conectar Cofre de 1 GB</button>
           </div>
         </form>
@@ -9168,16 +9301,18 @@
       const escAtual = (APP.admin && APP.admin.escritorio) || {};
       const cfg = { ...(escAtual.config_json || {}) };
       const extras = Array.isArray(cfg.extra_vaults) ? [...cfg.extra_vaults] : [];
-      extras.push({ id: `vault_${Date.now()}`, label, url, key, bucket: 'legal-docs', prefer_upload: true });
+      const newVaultId = `vault_${Date.now()}`;
+      extras.push({ id: newVaultId, label, url, key, bucket: 'legal-docs', prefer_upload: true });
       cfg.extra_vaults = extras;
 
       const { data, error } = await sb.rpc('legal_save_escritorio_config', {
         p_token: APP.token,
         p_config: { ...escAtual, config_json: cfg }
       });
-      if (error || (data && data.error)) {
+      if (error || (data && data.error) || (data && data.ok === false)) {
         return showToast((error && error.message) || (data && data.error) || 'Erro ao salvar Cofre Extra', 'error');
       }
+      _sessionVaultKeys[newVaultId] = key;
       APP.admin.escritorio = (data && data.escritorio) || data;
       closeModal();
       renderAcessosView();
@@ -9246,7 +9381,7 @@
                 <p class="text-xs sm:text-sm text-slate-500">Fica com ícone próprio e abre em tela cheia como um aplicativo.</p>
               </div>
             </div>
-            <button type="button" onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-stone-100 dark:hover:bg-slate-800 text-slate-500">
+            <button type="button" data-action="close-modal" class="p-1.5 rounded-xl hover:bg-stone-100 dark:hover:bg-slate-800 text-slate-500">
               <i data-lucide="x" class="w-5 h-5"></i>
             </button>
           </div>
@@ -9292,7 +9427,7 @@
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-stone-200 dark:border-slate-800">
             <span class="text-xs text-slate-500">100% gratuito • Sem precisar baixar na App Store</span>
-            <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs sm:text-sm font-bold">
+            <button type="button" data-action="close-modal" class="px-5 py-2.5 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs sm:text-sm font-bold">
               Entendi
             </button>
           </div>
@@ -9335,6 +9470,182 @@
         }
       }
     }
+
+    // =========================================================================
+    // DELEGAÇÃO CENTRALIZADA DE CLIQUES (data-action / data-*) — Zero onclick inline
+    // =========================================================================
+    document.addEventListener('click', (ev) => {
+      const el = ev.target.closest('[data-action]');
+      if (!el) return;
+      const d = el.dataset;
+      switch (d.action) {
+        case 'toggle-pass': {
+          const inp = document.getElementById(d.target || 'login-password');
+          if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+          break;
+        }
+        case 'open-mobile-install-guide': openMobileInstallGuide(); break;
+        case 'toggle-mobile-menu': toggleMobileMenu(); break;
+        case 'open-client-preview-modal': openClientPreviewModal(); break;
+        case 'handle-logout': handleLogout(); break;
+        case 'switch-admin-view':
+          switchAdminView(d.view);
+          if (d.closeMobile === '1') toggleMobileMenu();
+          break;
+        case 'export-office-backup':
+          exportOfficeBackupCSV();
+          if (d.closeMobile === '1') toggleMobileMenu();
+          break;
+        case 'open-multi-vault':
+          openMultiVaultModal();
+          if (d.closeMobile === '1') toggleMobileMenu();
+          break;
+        case 'toggle-dark-mode': toggleDarkMode(); break;
+        case 'close-desktop-sidebar': closeDesktopSidebar(d.force === '1'); break;
+        case 'toggle-pin-sidebar': togglePinSidebar(); break;
+        case 'hide-element': {
+          const target = document.getElementById(d.target);
+          if (target) target.classList.add('hidden');
+          break;
+        }
+        case 'toggle-element': {
+          const target = document.getElementById(d.target);
+          if (target) target.classList.toggle('hidden');
+          break;
+        }
+        case 'toggle-desktop-sidebar': toggleDesktopSidebar(ev); break;
+        case 'refresh-all-data': refreshAllData(); break;
+        case 'open-cliente-modal': openClienteModal(d.id || null); break;
+        case 'open-processo-modal': openProcessoModal(d.id || null, d.cliId || null); break;
+        case 'open-kpi-drilldown': openKpiDrilldown(d.kpi); break;
+        case 'open-andamento-modal': openAndamentoModal(d.id || null); break;
+        case 'sync-current-process-datajud': syncCurrentProcessWithDataJud(); break;
+        case 'sync-realtime': sincronizarProcessoTempoReal(d.force !== '0'); break;
+        case 'edit-current-pipeline-processo': editCurrentPipelineProcesso(); break;
+        case 'open-mni-config-modal': openMniConfigModal(); break;
+        case 'consultar-datajud-cnj': consultarDataJudCNJ(); break;
+        case 'open-kanban-column-modal':
+          openKanbanColumnModal(d.idx !== undefined ? Number(d.idx) : null);
+          break;
+        case 'open-kanban-modal':
+          openKanbanModal(d.id || null, d.col || 'A Fazer', d.cliId || null, d.procId || null);
+          break;
+        case 'open-honorarios-modal': openHonorariosParceladosModal(d.cliId || null); break;
+        case 'open-transacao-modal': openTransacaoModal(d.tipo || 'Receita'); break;
+        case 'open-peca-modelo-modal': openPecaModeloModal(d.id || null); break;
+        case 'open-user-access-modal': openUserAccessModal(d.id || null, d.cliId || null); break;
+        case 'exit-client-preview': exitClientPreview(); break;
+        case 'switch-client-tab': switchClientTab(d.tab); break;
+        case 'dismiss-ios-install-banner': dismissIosInstallBanner(); break;
+        case 'dismiss-toast': if (el.parentElement) el.parentElement.remove(); break;
+        case 'open-cliente-view':
+          APP.selectedClienteId = d.id;
+          switchAdminView('clientes');
+          break;
+        case 'open-processo-pipeline':
+          APP.selectedProcessoId = d.id;
+          switchAdminView('pipeline');
+          break;
+        case 'open-processo-datajud':
+          APP.selectedProcessoId = d.id;
+          switchAdminView('datajud');
+          break;
+        case 'open-responder-duvida': openResponderDuvidaModal(d.id); break;
+        case 'open-pipeline-stage-drilldown': openPipelineStageDrilldown(Number(d.idx)); break;
+        case 'open-client-from-drilldown': openClientFromDrilldown(d.cliId || '', d.procId || ''); break;
+        case 'close-and-open-datajud':
+          ev.stopPropagation();
+          closeModal();
+          APP.selectedProcessoId = d.procId;
+          switchAdminView('datajud');
+          break;
+        case 'close-and-open-cliente':
+          closeModal();
+          APP.selectedClienteId = d.id;
+          switchAdminView('clientes');
+          break;
+        case 'close-and-open-pipeline':
+          closeModal();
+          APP.selectedProcessoId = d.id;
+          switchAdminView('pipeline');
+          break;
+        case 'close-and-switch-view':
+          closeModal();
+          switchAdminView(d.view);
+          break;
+        case 'select-cliente-render':
+          APP.selectedClienteId = d.id;
+          renderClientesView();
+          break;
+        case 'preview-specific-client': previewSpecificClient(d.id); break;
+        case 'delete-cliente': deleteCliente(d.id); break;
+        case 'select-processo-sync-datajud':
+          APP.selectedProcessoId = d.id;
+          syncCurrentProcessWithDataJud();
+          break;
+        case 'add-client-req-doc': addClientRequestedDoc(d.cliId); break;
+        case 'remove-client-req-doc': removeClientRequestedDoc(d.cliId, d.key); break;
+        case 'open-external-drive-modal': openExternalDriveModal(d.cliId); break;
+        case 'toggle-anexo-visibilidade': toggleAnexoVisibilidade(d.id); break;
+        case 'open-anexo': openAnexo(d.id); break;
+        case 'delete-record': deleteRecordById(d.table, d.id); break;
+        case 'close-and-delete-record':
+          closeModal();
+          deleteRecordById(d.table, d.id);
+          break;
+        case 'select-cliente-caso':
+          if (d.fn === 'onSelectPipelineProcesso') onSelectPipelineProcesso(d.id);
+          else if (d.fn === 'onDataJudSelectProcesso') onDataJudSelectProcesso(d.id);
+          break;
+        case 'update-processo-stage': updateProcessoStage(d.id, d.phase); break;
+        case 'toggle-traducao-row': toggleTraducaoRow(d.rowId); break;
+        case 'save-traducao-inline': saveTraducaoInline(d.id || '', d.rowId, Number(d.idx)); break;
+        case 'select-processo-open-andamento':
+          APP.selectedProcessoId = d.id;
+          openAndamentoModal(null);
+          break;
+        case 'delete-mni-credential': deleteMniCredential(d.id); break;
+        case 'create-kanban-from-pub': createKanbanTaskFromPublicacao(d.id); break;
+        case 'toggle-cliente-pub-expand': toggleClientePublicacoesExpand(d.cliId); break;
+        case 'move-kanban-column': moveKanbanColumn(Number(d.idx), Number(d.delta)); break;
+        case 'delete-kanban-column': deleteKanbanColumn(Number(d.idx)); break;
+        case 'select-kanban-col-icon': selectKanbanColIcon(d.key); break;
+        case 'close-and-delete-kanban-col':
+          closeModal();
+          deleteKanbanColumn(Number(d.idx));
+          break;
+        case 'dar-baixa-parcela': darBaixaParcela(d.id); break;
+        case 'change-user-status': changeUserStatus(d.id, d.status); break;
+        case 'close-and-preview-client':
+          closeModal();
+          previewSpecificClient(d.id);
+          break;
+        case 'enviar-duvida-cliente': enviarDuvidaCliente(d.id); break;
+        case 'apply-canonical-preset': applyCanonicalMovementPreset(d.preset); break;
+        case 'auto-preview-translation': autoPreviewTranslation(d.force === '1'); break;
+        case 'copy-cliente-field': copySelectedClienteField(d.field); break;
+        case 'download-peca-arquivo': downloadPecaArquivo(d.id); break;
+        case 'download-peca-word': downloadPecaWordPreenchida(d.id); break;
+        case 'fill-peca-texto': {
+          const tx = document.getElementById('f-peca-texto');
+          if (tx) {
+            const sel = getSelectedPecasCliente();
+            tx.value = applyClienteVariablesToText(tx.value, sel.cli, sel.proc);
+            showToast(`Dados de ${d.cliNome || ''} aplicados no texto!`);
+          }
+          break;
+        }
+        case 'copy-peca-texto': {
+          const tx = document.getElementById('f-peca-texto');
+          if (tx) {
+            const sel = getSelectedPecasCliente();
+            copyTextToClipboard(applyClienteVariablesToText(tx.value, sel.cli, sel.proc), 'Texto preenchido copiado para colar no Word!');
+          }
+          break;
+        }
+        case 'close-modal': closeModal(); break;
+      }
+    });
 
     initPwaInstallSupport();
 

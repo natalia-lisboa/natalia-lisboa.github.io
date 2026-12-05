@@ -15,6 +15,20 @@
     "directory": "./",
     "binding": "ASSETS"
   },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "EDGE_RATE_LIMITER",
+        "class_name": "EdgeRateLimiter"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["EdgeRateLimiter"]
+    }
+  ],
   "vars": {
     "ENVIRONMENT": "production",
     "SECURITY_POSTURE": "owasp-strict-zero-cost"

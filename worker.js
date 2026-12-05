@@ -1,19 +1,43 @@
+import { DurableObject } from 'cloudflare:workers';
+
 /**
  * Nathalia Lisboa Advocacia — Cloudflare Edge Security, DataJud & Realtime Sync Worker
- * Plano: Cloudflare Workers Free (R$ 0,00/mês)
+ * Plano: Cloudflare Workers Free (R$ 0,00/mês) — inclui Durable Objects SQLite Free Tier
  * Recursos:
  *  1. OWASP Hardened Security Headers (CSP, HSTS, X-Frame-Options, nosniff, Permissions-Policy)
- *  2. Token-Bucket Edge Rate Limiter com poda automática de entradas antigas
+ *  2. Edge Rate Limiter persistente via Durable Object SQLite (consistência forte, custo R$ 0,00)
  *  3. Proxy Seguro DataJud CNJ (/api/datajud) e Sincronização Híbrida (/api/realtime-sync: DJEN + MNI 2.2.2 + DataJud)
  *  4. Validação Server-Side Cloudflare Turnstile (/api/turnstile-verify) Anti-Bot / Anti-Brute-Force
  *  5. Servir Static Assets com isolamento e telemetria estruturada JSON
  */
 
-const DEFAULT_DATAJUD_PUBLIC_KEY = 'cDZHYzlZa0JadVREZDJCendQbXY6SkJlTzNjLV9TRENyQk1RdnFKZGRQdw==';
 const DEFAULT_SUPABASE_URL = 'https://zlnaushxdvuznlwmongk.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_U_vT8rFuKXlwF4_yUlfaUQ_WcXYtcbx';
 const TURNSTILE_TEST_SECRET = '1x0000000000000000000000000000000AA';
 const REALTIME_FETCH_TIMEOUT_MS = 6500;
+const MAX_JSON_BODY_BYTES = 100 * 1024; // 100 KB
+
+// Allowlist oficial de aliases de tribunais suportados pela API Pública DataJud (CNJ)
+const ALLOWED_DATAJUD_COURTS = new Set([
+  // Tribunais Superiores
+  'tst', 'tse', 'stj', 'stm',
+  // Justiça Federal (TRFs)
+  'trf1', 'trf2', 'trf3', 'trf4', 'trf5', 'trf6',
+  // Justiça Estadual (TJs)
+  'tjac', 'tjal', 'tjam', 'tjap', 'tjba', 'tjce', 'tjdft', 'tjes', 'tjgo',
+  'tjma', 'tjmg', 'tjms', 'tjmt', 'tjpa', 'tjpb', 'tjpe', 'tjpi', 'tjpr',
+  'tjrj', 'tjrn', 'tjro', 'tjrr', 'tjrs', 'tjsc', 'tjse', 'tjsp', 'tjto',
+  // Justiça do Trabalho (TRTs)
+  'trt1', 'trt2', 'trt3', 'trt4', 'trt5', 'trt6', 'trt7', 'trt8',
+  'trt9', 'trt10', 'trt11', 'trt12', 'trt13', 'trt14', 'trt15', 'trt16',
+  'trt17', 'trt18', 'trt19', 'trt20', 'trt21', 'trt22', 'trt23', 'trt24',
+  // Justiça Eleitoral (TREs)
+  'tre-ac', 'tre-al', 'tre-am', 'tre-ap', 'tre-ba', 'tre-ce', 'tre-dft', 'tre-es', 'tre-go',
+  'tre-ma', 'tre-mg', 'tre-ms', 'tre-mt', 'tre-pa', 'tre-pb', 'tre-pe', 'tre-pi', 'tre-pr',
+  'tre-rj', 'tre-rn', 'tre-ro', 'tre-rr', 'tre-rs', 'tre-sc', 'tre-se', 'tre-sp', 'tre-to',
+  // Justiça Militar Estadual (TJMs)
+  'tjmmg', 'tjmrs', 'tjmsp'
+]);
 
 const ALLOWED_MNI_ENDPOINTS = new Set([
   'https://eproc1g.tjrj.jus.br/eproc/ws/controlador_ws.php?srv=intercomunicacao2.2',
@@ -114,59 +138,97 @@ const SECURITY_HEADERS = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   'Cross-Origin-Opener-Policy': 'same-origin',
-  'X-XSS-Protection': '1; mode=block',
+  'X-Permitted-Cross-Domain-Policies': 'none',
   'Content-Security-Policy': [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com https://challenges.cloudflare.com",
+    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: https: blob:",
     "connect-src 'self' https://zlnaushxdvuznlwmongk.supabase.co wss://zlnaushxdvuznlwmongk.supabase.co https://api-publica.datajud.cnj.jus.br https://comunicaapi.pje.jus.br https://challenges.cloudflare.com",
     "frame-src https://challenges.cloudflare.com",
+    "object-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",
-    "form-action 'self'"
+    "form-action 'self'",
+    'upgrade-insecure-requests'
   ].join('; ')
 };
 
-// Token-Bucket Edge Rate Limiter em memória com poda automática
-const EDGE_RATE_BUCKETS = new Map();
-let lastBucketPruneAt = 0;
+// Token-Bucket Edge Rate Limiter persistente em Durable Object SQLite (Workers Free Tier, R$ 0,00)
+export class EdgeRateLimiter extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    ctx.blockConcurrencyWhile(async () => {
+      this.ctx.storage.sql.exec(`
+        CREATE TABLE IF NOT EXISTS rate_buckets (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          tokens REAL NOT NULL,
+          last_refill INTEGER NOT NULL
+        )
+      `);
+    });
+  }
 
-function checkEdgeRateLimit(ip, limit = 24, windowMs = 60000) {
-  const now = Date.now();
-  const key = String(ip || '0.0.0.0');
-  const refillPerMs = limit / windowMs;
+  async consume(limit = 24, windowMs = 60000) {
+    const now = Date.now();
+    const safeLimit = Math.max(1, Number(limit) || 24);
+    const safeWindow = Math.max(1000, Number(windowMs) || 60000);
+    const refillPerMs = safeLimit / safeWindow;
 
-  if (now - lastBucketPruneAt > windowMs || EDGE_RATE_BUCKETS.size > 1024) {
-    lastBucketPruneAt = now;
-    const expiry = windowMs * 2;
-    for (const [k, entry] of EDGE_RATE_BUCKETS.entries()) {
-      if (now - entry.lastSeen > expiry) {
-        EDGE_RATE_BUCKETS.delete(k);
-      }
+    const rows = this.ctx.storage.sql
+      .exec('SELECT tokens, last_refill FROM rate_buckets WHERE id = 1')
+      .toArray();
+
+    let tokens = safeLimit;
+    if (rows.length > 0) {
+      const prevTokens = Number(rows[0].tokens);
+      const prevRefill = Number(rows[0].last_refill);
+      const elapsed = Math.max(0, now - prevRefill);
+      tokens = Math.min(safeLimit, prevTokens + elapsed * refillPerMs);
     }
+
+    // Agenda limpeza automática do bucket ocioso após 2 janelas para manter armazenamento mínimo
+    await this.ctx.storage.setAlarm(now + safeWindow * 2);
+
+    if (tokens < 1) {
+      this.ctx.storage.sql.exec(
+        'INSERT OR REPLACE INTO rate_buckets (id, tokens, last_refill) VALUES (1, ?, ?)',
+        tokens,
+        now
+      );
+      const retryAfterSec = Math.max(1, Math.ceil((1 - tokens) / refillPerMs / 1000));
+      return { allowed: false, remaining: 0, retryAfterSec };
+    }
+
+    tokens -= 1;
+    this.ctx.storage.sql.exec(
+      'INSERT OR REPLACE INTO rate_buckets (id, tokens, last_refill) VALUES (1, ?, ?)',
+      tokens,
+      now
+    );
+    return { allowed: true, remaining: Math.floor(tokens), retryAfterSec: 0 };
   }
 
-  let bucket = EDGE_RATE_BUCKETS.get(key);
-  if (!bucket) {
-    bucket = { tokens: limit, lastRefill: now, lastSeen: now };
-  } else {
-    const elapsed = Math.max(0, now - bucket.lastRefill);
-    bucket.tokens = Math.min(limit, bucket.tokens + elapsed * refillPerMs);
-    bucket.lastRefill = now;
-    bucket.lastSeen = now;
+  async alarm() {
+    this.ctx.storage.sql.exec('DELETE FROM rate_buckets');
   }
+}
 
-  if (bucket.tokens < 1) {
-    EDGE_RATE_BUCKETS.set(key, bucket);
-    const retryAfterSec = Math.max(1, Math.ceil((1 - bucket.tokens) / refillPerMs / 1000));
-    return { allowed: false, remaining: 0, retryAfterSec };
+async function checkEdgeRateLimit(env, key, limit = 24, windowMs = 60000) {
+  const bucketKey = String(key || '0.0.0.0').slice(0, 128);
+  if (!env?.EDGE_RATE_LIMITER) {
+    console.error(JSON.stringify({ level: 'error', component: 'rate-limiter', message: 'Binding EDGE_RATE_LIMITER ausente.' }));
+    return { allowed: false, remaining: 0, retryAfterSec: 5 };
   }
-
-  bucket.tokens -= 1;
-  EDGE_RATE_BUCKETS.set(key, bucket);
-  return { allowed: true, remaining: Math.floor(bucket.tokens), retryAfterSec: 0 };
+  try {
+    const id = env.EDGE_RATE_LIMITER.idFromName(bucketKey);
+    const stub = env.EDGE_RATE_LIMITER.get(id);
+    return await stub.consume(limit, windowMs);
+  } catch (err) {
+    console.error(JSON.stringify({ level: 'error', component: 'rate-limiter', message: String(err?.message || err) }));
+    return { allowed: false, remaining: 0, retryAfterSec: 5 };
+  }
 }
 
 function applySecurityHeaders(response, requestId, extraHeaders = {}) {
@@ -196,6 +258,63 @@ function jsonResponse(payload, status = 200, requestId = '', extraHeaders = {}) 
   }
   const res = new Response(JSON.stringify(payload), { status, headers });
   return applySecurityHeaders(res, requestId);
+}
+
+async function readJsonBodyWithLimit(request, maxBytes = MAX_JSON_BODY_BYTES) {
+  const contentLengthHeader = request.headers.get('Content-Length');
+  if (contentLengthHeader !== null) {
+    const declaredLen = Number(contentLengthHeader);
+    if (!Number.isFinite(declaredLen) || declaredLen < 0) {
+      return { ok: false, status: 400, error: 'Cabeçalho Content-Length inválido.' };
+    }
+    if (declaredLen > maxBytes) {
+      return { ok: false, status: 413, error: 'Corpo JSON excede o limite máximo permitido (100 KB).' };
+    }
+  }
+
+  if (!request.body) {
+    return { ok: false, status: 400, error: 'Corpo JSON ausente.' };
+  }
+
+  const reader = request.body.getReader();
+  const chunks = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        try { await reader.cancel(); } catch (_) {}
+        return { ok: false, status: 413, error: 'Corpo JSON excede o limite máximo permitido (100 KB).' };
+      }
+      chunks.push(value);
+    }
+  } catch (_) {
+    return { ok: false, status: 400, error: 'Erro ao ler o corpo da requisição.' };
+  }
+
+  const merged = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  let parsed;
+  try {
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(merged);
+    parsed = JSON.parse(text);
+  } catch (_) {
+    return { ok: false, status: 400, error: 'Corpo JSON inválido ou malformado.' };
+  }
+
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return { ok: false, status: 400, error: 'O corpo da requisição deve ser um objeto JSON.' };
+  }
+
+  return { ok: true, body: parsed };
 }
 
 function escapeXml(str) {
@@ -442,14 +561,18 @@ export default {
 
     // 2. Validação Server-Side do Cloudflare Turnstile (Anti-Bot / Anti-Força Bruta)
     if (url.pathname === '/api/turnstile-verify' && request.method === 'POST') {
-      const rate = checkEdgeRateLimit(`turnstile:${clientIp}`, 24, 60000);
+      const rate = await checkEdgeRateLimit(env, `turnstile:${clientIp}`, 24, 60000);
       if (!rate.allowed) {
         return jsonResponse({ success: false, error: 'Limite de requisições excedido.' }, 429, requestId, {
           'Retry-After': String(rate.retryAfterSec)
         });
       }
       try {
-        const body = await request.json();
+        const parsedBody = await readJsonBodyWithLimit(request);
+        if (!parsedBody.ok) {
+          return jsonResponse({ success: false, error: parsedBody.error }, parsedBody.status, requestId);
+        }
+        const body = parsedBody.body;
         const token = String(body?.token || '').trim();
         if (!token) {
           return jsonResponse({ success: false, error: 'Token Turnstile ausente.' }, 400, requestId);
@@ -498,7 +621,7 @@ export default {
       }
       const corsHeaders = buildCorsHeaders(originCheck.origin);
 
-      const rate = checkEdgeRateLimit(`datajud:${clientIp}`, 24, 60000);
+      const rate = await checkEdgeRateLimit(env, `datajud:${clientIp}`, 24, 60000);
       if (!rate.allowed) {
         return jsonResponse({ error: 'Limite de requisições excedido na borda.' }, 429, requestId, {
           ...corsHeaders,
@@ -512,12 +635,16 @@ export default {
       }
 
       try {
-        const body = await request.json();
+        const parsedBody = await readJsonBodyWithLimit(request);
+        if (!parsedBody.ok) {
+          return jsonResponse({ error: parsedBody.error }, parsedBody.status, requestId, corsHeaders);
+        }
+        const body = parsedBody.body;
         const courtAlias = String(body?.court || '').toLowerCase().trim();
         const numeroProcesso = String(body?.numeroProcesso || '').replace(/\D/g, '');
 
-        if (!/^[a-z0-9_]{2,15}$/.test(courtAlias)) {
-          return jsonResponse({ error: 'Tribunal inválido.' }, 400, requestId, corsHeaders);
+        if (!ALLOWED_DATAJUD_COURTS.has(courtAlias)) {
+          return jsonResponse({ error: 'Tribunal inválido ou não permitido.' }, 400, requestId, corsHeaders);
         }
         if (numeroProcesso.length !== 20) {
           return jsonResponse({ error: 'Número CNJ deve conter 20 dígitos.' }, 400, requestId, corsHeaders);
@@ -533,7 +660,11 @@ export default {
           return applySecurityHeaders(cachedResponse, requestId, corsHeaders);
         }
 
-        const apiKey = env.DATAJUD_API_KEY || DEFAULT_DATAJUD_PUBLIC_KEY;
+        const apiKey = String(env?.DATAJUD_API_KEY || '').trim();
+        if (!apiKey) {
+          console.error(JSON.stringify({ level: 'error', requestId, route: '/api/datajud', message: 'Secret DATAJUD_API_KEY ausente no ambiente do Worker.' }));
+          return jsonResponse({ error: 'Serviço DataJud indisponível: credencial de ambiente não configurada.' }, 503, requestId, corsHeaders);
+        }
         const targetUrl = `${DATAJUD_ORIGIN}/api_publica_${courtAlias}/_search`;
 
         const upstreamResponse = await fetchWithTimeout(targetUrl, {
@@ -582,7 +713,7 @@ export default {
       }
       const corsHeaders = buildCorsHeaders(originCheck.origin);
 
-      const rate = checkEdgeRateLimit(`realtime:${clientIp}`, 24, 60000);
+      const rate = await checkEdgeRateLimit(env, `realtime:${clientIp}`, 24, 60000);
       if (!rate.allowed) {
         return jsonResponse({ ok: false, error: 'Limite de requisições excedido. Aguarde antes de sincronizar novamente.' }, 429, requestId, {
           ...corsHeaders,
@@ -596,7 +727,11 @@ export default {
       }
 
       try {
-        const body = await request.json();
+        const parsedBody = await readJsonBodyWithLimit(request);
+        if (!parsedBody.ok) {
+          return jsonResponse({ ok: false, error: parsedBody.error }, parsedBody.status, requestId, corsHeaders);
+        }
+        const body = parsedBody.body;
         const courtAlias = String(body?.court || '').toLowerCase().trim();
         const numeroProcesso = String(body?.numeroProcesso || '').replace(/\D/g, '');
         const force = body?.force === true;
@@ -604,11 +739,14 @@ export default {
         const mniSenha = String(body?.mniSenha || '').trim();
         const hasMniCredentials = Boolean(mniIdConsultante && mniSenha);
 
-        if (!/^[a-z0-9_]{2,15}$/.test(courtAlias)) {
-          return jsonResponse({ ok: false, error: 'Tribunal inválido.' }, 400, requestId, corsHeaders);
+        if (!ALLOWED_DATAJUD_COURTS.has(courtAlias)) {
+          return jsonResponse({ ok: false, error: 'Tribunal inválido ou não permitido.' }, 400, requestId, corsHeaders);
         }
         if (numeroProcesso.length !== 20) {
           return jsonResponse({ ok: false, error: 'Número CNJ deve conter 20 dígitos.' }, 400, requestId, corsHeaders);
+        }
+        if (mniIdConsultante.length > 128 || mniSenha.length > 128) {
+          return jsonResponse({ ok: false, error: 'Credenciais MNI excedem o tamanho máximo permitido.' }, 400, requestId, corsHeaders);
         }
 
         const mniResolved = resolveAllowedMniEndpoints(courtAlias, body?.mniEndpoint, numeroProcesso);
@@ -631,7 +769,7 @@ export default {
 
         const djenUrl = `${DJEN_ENDPOINT}?numeroProcesso=${numeroProcesso}&itensPorPagina=100&pagina=1`;
         const datajudUrl = `${DATAJUD_ORIGIN}/api_publica_${courtAlias}/_search`;
-        const apiKey = env.DATAJUD_API_KEY || DEFAULT_DATAJUD_PUBLIC_KEY;
+        const apiKey = String(env?.DATAJUD_API_KEY || '').trim();
 
         const djenPromise = (async () => {
           const r = await fetchWithTimeout(djenUrl, {
@@ -644,6 +782,10 @@ export default {
         })();
 
         const datajudPromise = (async () => {
+          if (!apiKey) {
+            console.error(JSON.stringify({ level: 'error', requestId, route: '/api/realtime-sync', message: 'Secret DATAJUD_API_KEY ausente no ambiente do Worker.' }));
+            return [];
+          }
           const r = await fetchWithTimeout(datajudUrl, {
             method: 'POST',
             headers: {
