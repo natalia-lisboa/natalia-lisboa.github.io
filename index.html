@@ -724,7 +724,7 @@
             <div id="sidebar-avatar-initials" class="w-8 h-8 rounded-full bg-[#5C1618] border border-[#C8A25A] flex items-center justify-center text-xs font-bold text-[#E5C888]">NL</div>
             <div class="truncate">
               <div id="sidebar-user-name" class="text-xs font-bold text-white truncate">Dra. Nathalia Lisboa</div>
-              <div class="text-xs text-[#E5C888]">Advogada Titular</div>
+              <div id="sidebar-user-role" class="text-xs text-[#E5C888]">Advogada Titular</div>
             </div>
           </div>
           <div class="flex items-center gap-1">
@@ -1538,6 +1538,20 @@
       return pool[0];
     }
 
+    function getActiveEscritorioId() {
+      const isClient = APP.user && APP.user.role === 'cliente';
+      const id = isClient
+        ? ((APP.portal && APP.portal.escritorio && APP.portal.escritorio.id) ||
+           (APP.user && APP.user.escritorio_id) ||
+           (APP.publicOffice && APP.publicOffice.id) || '')
+        : ((APP.admin && APP.admin.escritorio && APP.admin.escritorio.id) ||
+           (APP.portal && APP.portal.escritorio && APP.portal.escritorio.id) ||
+           (APP.user && APP.user.escritorio_id) ||
+           (APP.publicOffice && APP.publicOffice.id) || '');
+      const clean = String(id).trim();
+      return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clean) ? clean : '';
+    }
+
     function storageClient(vaultId = 'vault_1') {
       const pool = getVaultPool();
       const vault = pool.find(v => v.id === vaultId) || pool[0];
@@ -1737,8 +1751,12 @@
       if (qSlug) {
         return { slug: qSlug, strict: true, neutralPortal: false };
       }
-      if (path.includes('/darcy-luiz-advocacia')) {
-        return { slug: 'darcy-luiz', strict: true, neutralPortal: false };
+      if (path.includes('/teste-de-escritorio') || path.includes('/darcy-luiz-advocacia')) {
+        return { slug: 'teste-de-escritorio', strict: true, neutralPortal: false };
+      }
+      const host = (window.location.hostname || '').toLowerCase();
+      if (host.includes('dayanne') || path.includes('/dayanne-castro-advocacia')) {
+        return { slug: 'dayanne-castro', strict: true, neutralPortal: false };
       }
       if (path.includes('/rpmaster/') || path.endsWith('/sistema.html')) {
         return { slug: '', strict: true, neutralPortal: true };
@@ -1824,8 +1842,13 @@
     function buildMonogramDataUri(name, primaryHex, accentHex) {
       const ini = computeOfficeInitials(name).replace(/[^A-Z0-9]/g, '') || 'PJ';
       const p1 = safeHexColor(primaryHex, '#0F294A');
-      const p2 = safeHexColor(accentHex, '#D4AF37');
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="${p1}"/><rect x="6" y="6" width="84" height="84" rx="18" fill="none" stroke="${p2}" stroke-width="2.5"/><text x="48" y="58" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="${p2}">${ini}</text></svg>`;
+      let p2 = safeHexColor(accentHex, '#D4AF37');
+      const lum = (hex) => {
+        const h = hex.replace('#', '');
+        return 0.299 * parseInt(h.slice(0,2),16) + 0.587 * parseInt(h.slice(2,4),16) + 0.114 * parseInt(h.slice(4,6),16);
+      };
+      if (Math.abs(lum(p1) - lum(p2)) < 75) p2 = '#F8FAFC';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="${p1}"/><rect x="6" y="6" width="84" height="84" rx="18" fill="none" stroke="${p2}" stroke-width="2.5"/><text x="48" y="59" text-anchor="middle" font-family="Georgia,serif" font-size="36" font-weight="700" fill="${p2}">${ini}</text></svg>`;
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
 
@@ -2177,17 +2200,24 @@
       if (/(procedente|julgo procedente)/.test(combined)) {
         return 'Sentença favorável! O juiz reconheceu os seus direitos no processo. Já estamos acompanhando os prazos dos próximos passos.';
       }
+      const _adv = getOfficeBrandMeta().nomeAdv;
+      if (/(perícia|pericia|inss|laudo médico|laudo medico|estudo social)/.test(combined)) {
+        return `Etapa técnica importante do benefício previdenciário. ${_adv} orientará você sobre todos os documentos e laudos para comparecer com tranquilidade.`;
+      }
+      if (/(habeas corpus|liminar|liberdade provisória|liberdade provisoria|revogação|revogacao|alvará de soltura)/.test(combined)) {
+        return `Movimentação prioritária da defesa criminal. ${_adv} acompanha o pedido em regime de urgência e informará imediatamente cada decisão.`;
+      }
       if (/(audiência|audiencia)/.test(combined) && /(conciliação|conciliacao|mediação|cejusc)/.test(combined)) {
-        return 'Audiência de conciliação agendada. A Dra. Nathalia Lisboa preparará você com antecedência para participar com total segurança.';
+        return `Audiência de conciliação agendada. ${_adv} preparará você com antecedência para participar com total segurança.`;
       }
       if (/(audiência|audiencia)/.test(combined)) {
-        return 'Audiência agendada no processo. A Dra. Nathalia Lisboa cuidará de todos os detalhes e orientará você antes da data.';
+        return `Audiência agendada no processo. ${_adv} cuidará de todos os detalhes e orientará você antes da data.`;
       }
       if (/(citação|citacao|mandado|ar positivo)/.test(combined)) {
         return 'A outra parte foi notificada oficialmente pela Justiça para apresentar defesa dentro do prazo legal.';
       }
       if (/(contestação|contestacao|defesa apresentada)/.test(combined)) {
-        return 'A parte contrária apresentou defesa. Isso é normal no andamento; a Dra. Nathalia Lisboa já está preparando a resposta oficial.';
+        return `A parte contrária apresentou defesa. Isso é normal no andamento; ${_adv} já está preparando a resposta oficial.`;
       }
       if (/(recurso|apelação|apelacao|agravo|contrarrazões)/.test(combined)) {
         return 'O processo está em fase recursal no Tribunal para análise pelos desembargadores. Sua defesa técnica segue ativa e resguardada.';
@@ -2195,10 +2225,10 @@
       if (/(trânsito em julgado|transito em julgado|transitado)/.test(combined)) {
         return 'Decisão final definitiva! Não cabem mais recursos e agora entramos na etapa de cumprimento prático do que foi decidido.';
       }
-      if (/(alvará|alvara|levantamento|mle|sisbajud|bloqueio|penhora|execução)/.test(combined)) {
-        return 'Fase de pagamento e liberação de valores (Execução / Alvará). Acompanhamos a expedição e avisaremos você na liberação.';
+      if (/(alvará|alvara|levantamento|mle|sisbajud|bloqueio|penhora|execução|rpv|precatório|precatorio)/.test(combined)) {
+        return 'Fase de pagamento e liberação de valores (Execução / RPV / Alvará). Acompanhamos a expedição e avisaremos você na liberação.';
       }
-      return `O tribunal registrou uma nova movimentação no processo: "${titulo || 'Andamento Processual'}". A Dra. Nathalia Lisboa acompanha e avisará você caso seja necessária qualquer providência da sua parte.`;
+      return `O tribunal registrou uma nova movimentação no processo: "${titulo || 'Andamento Processual'}". ${_adv} acompanha e avisará você caso seja necessária qualquer providência da sua parte.`;
     }
 
     // -------------------------------------------------------------------------
@@ -2792,6 +2822,10 @@
       const recAtr = APP.admin.financeiro.filter(f => f.tipo === 'Receita' && f.status === 'Em Atraso').reduce((s, x) => s + Number(x.valor || 0), 0);
       const desp = APP.admin.financeiro.filter(f => f.tipo === 'Despesa').reduce((s, x) => s + Number(x.valor || 0), 0);
 
+      const _brandEsc = getActiveOfficeObj() || {};
+      const _chartPrimary = safeHexColor(_brandEsc.cor_primaria, '#5C1618');
+      const _chartAccent = safeHexColor(_brandEsc.cor_destaque, '#C8A25A');
+
       if (APP.charts.financeiro) APP.charts.financeiro.destroy();
       APP.charts.financeiro = new Chart(ctxFin, {
         type: 'doughnut',
@@ -2799,7 +2833,7 @@
           labels: ['Recebido (Pago)', 'A Receber (No Prazo)', 'Em Atraso', 'Despesas'],
           datasets: [{
             data: [recPago, recPend, recAtr, desp],
-            backgroundColor: ['#059669', '#C8A25A', '#e11d48', '#64748b'],
+            backgroundColor: ['#059669', _chartAccent, '#e11d48', '#64748b'],
             borderWidth: 0
           }]
         },
@@ -2825,8 +2859,8 @@
           datasets: [{
             label: 'Processos (Clique para abrir)',
             data: countsByPhase,
-            backgroundColor: '#5C1618',
-            hoverBackgroundColor: '#C8A25A',
+            backgroundColor: _chartPrimary,
+            hoverBackgroundColor: _chartAccent,
             borderRadius: 8
           }]
         },
@@ -3421,8 +3455,10 @@
         const comp = await compressDocumentBeforeUpload(rawFile);
         const file = comp.file;
         const targetVault = getActiveUploadVault();
+        const escId = getActiveEscritorioId();
+        if (!escId) throw new Error('Escritório da sessão não identificado.');
         const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-        const rawPath = `clientes/${clienteId}/${safeName}`;
+        const rawPath = `${escId}/clientes/${clienteId}/${safeName}`;
         const storedPath = targetVault.id === 'vault_1' ? rawPath : `vault:${targetVault.id}:${rawPath}`;
 
         const { error: upErr } = await storageClient(targetVault.id).upload(rawPath, file, {
@@ -4653,11 +4689,14 @@
 
       // 2) Proxy Cloudflare Edge (/api/datajud) quando aplicavel
       const isGithubPages = /github\.io$/i.test(window.location.hostname);
-      if (window.location.protocol.startsWith('http') && !isGithubPages) {
+      if (APP.token && window.location.protocol.startsWith('http') && !isGithubPages) {
         try {
           const rEdge = await fetch('/api/datajud', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'x-legal-token': APP.token
+            },
             body: JSON.stringify({ court: parsed.tribunalSigla.toLowerCase(), numeroProcesso: parsed.digitsOnly })
           });
           if (rEdge.ok) {
@@ -6129,10 +6168,10 @@
           data_hora: new Date().toISOString(),
           etapa_pipeline: proc.fase_pipeline,
           titulo_movimento: t.titulo,
-          orgao_julgador: proc.vara_comarca || 'Diligência do Escritório Nathalia Lisboa',
+          orgao_julgador: proc.vara_comarca || ('Diligência — ' + getOfficeBrandMeta().nomeEsc),
           descricao_tecnica: t.descricao || `Providência jurídica concluída pela equipe: ${t.titulo}.`,
           explicacao_leiga: translateLegalMovementLocal(t.titulo, t.descricao || t.titulo, proc.fase_pipeline),
-          proximo_passo_leigo: 'A Dra. Nathalia Lisboa segue acompanhando os próximos desdobramentos do seu caso.',
+          proximo_passo_leigo: getOfficeBrandMeta().nomeAdv + ' segue acompanhando os próximos desdobramentos do seu caso.',
           origem: 'Kanban Jurídico',
           visivel_cliente: true
         }
@@ -6338,11 +6377,109 @@
       } else {
         ESCRITORIO_WHATSAPP = String(escObj.whatsapp_oficial || '').replace(/\D/g, '');
       }
+      function _shadeHex(hex, factor) {
+        const h = hex.replace('#', '');
+        const r = Math.max(0, Math.min(255, Math.round(parseInt(h.slice(0, 2), 16) * factor)));
+        const g = Math.max(0, Math.min(255, Math.round(parseInt(h.slice(2, 4), 16) * factor)));
+        const b = Math.max(0, Math.min(255, Math.round(parseInt(h.slice(4, 6), 16) * factor)));
+        return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+      }
+      function _mixWhite(hex, pctWhite) {
+        const h = hex.replace('#', '');
+        const r = Math.min(255, Math.round(parseInt(h.slice(0, 2), 16) * (1 - pctWhite) + 255 * pctWhite));
+        const g = Math.min(255, Math.round(parseInt(h.slice(2, 4), 16) * (1 - pctWhite) + 255 * pctWhite));
+        const b = Math.min(255, Math.round(parseInt(h.slice(4, 6), 16) * (1 - pctWhite) + 255 * pctWhite));
+        return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+      }
+      const primaryDark = _shadeHex(primary, 0.72);
+      const primaryDeep = _shadeHex(primary, 0.48);
+      const primaryMid = _shadeHex(primary, 1.18);
+      const accentLight = _mixWhite(accent, 0.24);
+      const accentSoft = _mixWhite(accent, 0.88);
+      const accentHover = _mixWhite(accent, 0.78);
+
       document.documentElement.style.setProperty('--p-accent', primary);
+      document.documentElement.style.setProperty('--p-accent-dark', primaryDark);
+      document.documentElement.style.setProperty('--p-accent-deep', primaryDeep);
+      document.documentElement.style.setProperty('--p-accent-mid', primaryMid);
       document.documentElement.style.setProperty('--p-gold', accent);
+      document.documentElement.style.setProperty('--p-gold-light', accentLight);
+      document.documentElement.style.setProperty('--ground-accent', accent);
+
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', primary);
+
+      let dynStyle = document.getElementById('rpm-dynamic-theme');
+      if (isNathalia) {
+        if (dynStyle) dynStyle.remove();
+      } else {
+        if (!dynStyle) {
+          dynStyle = document.createElement('style');
+          dynStyle.id = 'rpm-dynamic-theme';
+          document.head.appendChild(dynStyle);
+        }
+        dynStyle.textContent = `
+          [class~="bg-[#5C1618]"] { background-color: ${primary} !important; }
+          [class~="bg-[#3E0E10]"] { background-color: ${primaryDark} !important; }
+          [class~="bg-[#220507]"] { background-color: ${primaryDeep} !important; }
+          [class~="bg-[#5C1618]/10"] { background-color: ${primary}1A !important; }
+          .dark [class~="dark:bg-[#5C1618]/30"] { background-color: ${primary}55 !important; }
+          [class~="hover:bg-[#3E0E10]"]:hover { background-color: ${primaryDark} !important; }
+          [class~="hover:bg-[#5C1618]"]:hover { background-color: ${primary} !important; }
+          .group:hover [class~="group-hover:bg-[#3E0E10]"] { background-color: ${primaryDark} !important; }
+          [class~="text-[#5C1618]"] { color: ${primary} !important; }
+          [class~="hover:text-[#5C1618]"]:hover { color: ${primary} !important; }
+          .group:hover [class~="group-hover:text-[#5C1618]"] { color: ${primary} !important; }
+          [class~="text-[#28080A]"] { color: ${primaryDeep} !important; }
+          [class~="text-[#7A541B]"] { color: ${primary} !important; }
+          [class~="text-[#C8A25A]"] { color: ${accent} !important; }
+          [class~="text-[#E5C888]"] { color: ${accentLight} !important; }
+          .dark [class~="dark:text-[#E5C888]"] { color: ${accentLight} !important; }
+          .dark [class~="dark:hover:text-[#E5C888]"]:hover { color: ${accentLight} !important; }
+          .dark .group:hover [class~="dark:group-hover:text-[#E5C888]"] { color: ${accentLight} !important; }
+          [class~="bg-[#C8A25A]"] { background-color: ${accent} !important; }
+          [class~="bg-[#C8A25A]/12"] { background-color: ${accent}20 !important; }
+          [class~="bg-[#C8A25A]/25"] { background-color: ${accent}40 !important; }
+          .dark [class~="dark:bg-[#C8A25A]/20"] { background-color: ${accent}33 !important; }
+          [class~="bg-[#FAF3E3]"], [class~="bg-[#FDF8EE]"] { background-color: ${accentSoft} !important; }
+          [class~="hover:bg-[#F3E6C9]"]:hover, [class~="hover:bg-[#FDF8EE]"]:hover { background-color: ${accentHover} !important; }
+          [class~="border-[#C8A25A]"] { border-color: ${accent} !important; }
+          [class*="border-[#C8A25A]/"] { border-color: ${accent}6B !important; }
+          [class~="hover:border-[#5C1618]"]:hover { border-color: ${primary} !important; }
+          [class~="hover:border-[#C8A25A]"]:hover { border-color: ${accent} !important; }
+          [class~="focus:ring-[#5C1618]"]:focus { --tw-ring-color: ${primary} !important; }
+          [class~="accent-[#5C1618]"] { accent-color: ${primary} !important; }
+          [class~="file:bg-[#5C1618]"]::file-selector-button { background-color: ${primary} !important; }
+          [class~="file:text-[#E5C888]"]::file-selector-button { color: ${accentLight} !important; }
+          [class~="from-[#5C1618]"] { background-image: linear-gradient(90deg, ${primary}, ${primaryDark}) !important; }
+          [class~="from-[#3E0E10]"] { background-image: linear-gradient(90deg, ${primaryDark} 0%, ${primary} 50%, ${primaryDark} 100%) !important; }
+          #client-portal > header { background-image: linear-gradient(90deg, ${primaryDark} 0%, ${primary} 50%, ${primaryDark} 100%) !important; }
+          #btn-login-submit { background-image: linear-gradient(90deg, ${primary} 0%, ${primaryDark} 55%, ${primaryDeep} 100%) !important; box-shadow: 0 12px 24px -6px ${primary}77 !important; }
+          [class*="bg-[#FCFBF9]"] { background-color: #FAF9F5 !important; }
+          .dark [class*="bg-[#FCFBF9]"] { background-color: #0F172A !important; }
+          .nl-pipeline-step.active { background: linear-gradient(135deg, ${primary} 0%, ${primaryDark} 100%) !important; color: ${accentLight} !important; border-color: ${accent} !important; }
+          .nl-pipeline-step.completed { border-color: ${accent} !important; }
+          .nl-bento-card:hover { border-color: ${accent}99 !important; }
+          .kanban-task-card[data-prio="Alta"] { border-left-color: ${accent} !important; }
+          .kanban-task-card[data-prio="Média"] { border-left-color: ${primary} !important; }
+          .nl-btn-shimmer { background: linear-gradient(135deg, ${primary} 0%, ${primaryDark} 100%) !important; }
+          #login-logo-box, #sidebar-logo-box, #client-logo-box { background-color: ${primary} !important; border-color: ${accent}99 !important; padding: ${safeHttpsLogoUrl(escObj.logo_url) ? '0' : '0.75rem'} !important; overflow: hidden !important; box-shadow: 0 12px 28px -8px ${primary}66 !important; }
+          #sidebar-logo-box { width: 100% !important; }
+          #sidebar-logo-img { width: ${safeHttpsLogoUrl(escObj.logo_url) ? '100%' : '84px'} !important; height: ${safeHttpsLogoUrl(escObj.logo_url) ? 'auto' : '84px'} !important; max-height: 155px !important; margin: 0 auto !important; object-fit: contain !important; display: block !important; border-radius: ${safeHttpsLogoUrl(escObj.logo_url) ? '0' : '1rem'} !important; padding: 0 !important; background-color: ${primary} !important; }
+          #login-logo-img { width: ${safeHttpsLogoUrl(escObj.logo_url) ? '256px' : '96px'} !important; max-width: 100% !important; height: ${safeHttpsLogoUrl(escObj.logo_url) ? 'auto' : '96px'} !important; margin: 0 auto !important; object-fit: contain !important; display: block !important; border-radius: ${safeHttpsLogoUrl(escObj.logo_url) ? '0' : '1rem'} !important; padding: 0 !important; background-color: ${primary} !important; }
+          #client-logo-img, #mobile-logo-img, #mobile-drawer-logo-img { padding: 0 !important; background-color: ${primary} !important; object-fit: cover !important; display: block !important; }
+        `;
+      }
 
       const waLink = document.getElementById('client-header-whatsapp');
-      if (waLink && ESCRITORIO_WHATSAPP) waLink.href = 'https://wa.me/' + ESCRITORIO_WHATSAPP;
+      if (waLink) {
+        if (ESCRITORIO_WHATSAPP) {
+          waLink.href = 'https://wa.me/' + ESCRITORIO_WHATSAPP;
+          waLink.classList.remove('hidden');
+        } else {
+          waLink.classList.add('hidden');
+        }
+      }
 
       const nomeEsc = String(escObj.nome_escritorio || 'Portal Jurídico').trim();
       const subEsc = String(escObj.subtitulo || 'Advocacia & Consultoria Jurídica').trim();
@@ -6373,14 +6510,17 @@
         if (screen) {
           screen.style.backgroundImage = `radial-gradient(900px 500px at 50% 42%, ${accent}26, transparent 70%), linear-gradient(160deg, #090D16 0%, ${primary} 100%)`;
         }
+        const squareIcon = safeLogo && safeLogo.includes('logo-dayanne.jpg')
+          ? safeLogo.replace('logo-dayanne.jpg', 'icon-192.png')
+          : (safeLogo || monogram);
         const sideImg = document.getElementById('sidebar-logo-img');
         if (sideImg) { sideImg.src = safeLogo || monogram; sideImg.alt = nomeEsc; }
         const mobImg = document.getElementById('mobile-logo-img');
-        if (mobImg) { mobImg.src = safeLogo || monogram; mobImg.alt = nomeEsc; }
+        if (mobImg) { mobImg.src = squareIcon; mobImg.alt = nomeEsc; }
         const drwImg = document.getElementById('mobile-drawer-logo-img');
-        if (drwImg) { drwImg.src = safeLogo || monogram; drwImg.alt = nomeEsc; }
+        if (drwImg) { drwImg.src = squareIcon; drwImg.alt = nomeEsc; }
         const cliImg = document.getElementById('client-logo-img');
-        if (cliImg) { cliImg.src = safeLogo || monogram; cliImg.alt = nomeEsc; }
+        if (cliImg) { cliImg.src = squareIcon; cliImg.alt = nomeEsc; }
       }
 
       const mobName = document.getElementById('mobile-brand-name');
@@ -6401,6 +6541,12 @@
       if (docsH) docsH.textContent = 'Documentos Disponibilizados por ' + nomeAdv;
       const sideIni = document.getElementById('sidebar-avatar-initials');
       if (sideIni) sideIni.textContent = computeOfficeInitials(nomeEsc);
+      const sideRole = document.getElementById('sidebar-user-role');
+      if (sideRole) {
+        const trat = String(escObj.tratamento || '').trim().toLowerCase();
+        const isMasc = (trat === 'dr.' || trat === 'dr') || (/^dr\.?\s/i.test(nomeAdv) && !/^dra\.?\s/i.test(nomeAdv));
+        sideRole.textContent = isMasc ? 'Advogado Titular' : 'Advogada Titular';
+      }
     }
 
     function openWhiteLabelConfigModal() {
@@ -6596,39 +6742,42 @@
         }
       }
       try {
-        // Gera link assinado seguro com validade de 365 dias (31536000s) para a planilha de backup
-        const { data, error } = await storageClient(vaultId).createSignedUrl(rawPath, 31536000);
+        // Gera link assinado autenticado sob demanda com validade curta (90s)
+        const { data, error } = await storageClient(vaultId).createSignedUrl(rawPath, 90);
         if (!error && data && data.signedUrl) return data.signedUrl;
-      } catch (e) { /* fallback abaixo */ }
-      return a.file_url || rawPath;
+      } catch (e) { /* sem fallback para link de longa duracao */ }
+      return '';
     }
 
     async function exportOfficeBackupCSV() {
-      showToast('Gerando planilha com os dados e links dos documentos upados...', 'info');
+      showToast('Gerando planilha de backup com os dados e metadados dos documentos...', 'info');
       const anexos = (APP.admin && APP.admin.anexos) || [];
-      const linkByAnexoId = {};
-      const linksByClienteId = {};
+      const metaByAnexoId = {};
+      const metaByClienteId = {};
 
       for (const a of anexos) {
-        const link = await resolveAnexoDownloadLink(a);
-        linkByAnexoId[a.id] = link;
-        if (a.cliente_id && link) {
-          if (!linksByClienteId[a.cliente_id]) linksByClienteId[a.cliente_id] = [];
-          linksByClienteId[a.cliente_id].push(`${a.nome_arquivo}: ${link}`);
+        const isExternal = a.storage_path === 'external_drive'
+          || (a.file_url && /^https:\/\//i.test(String(a.file_url).trim()) && !String(a.file_url).includes('/legal-docs/'));
+        const kb = a.tamanho_bytes ? `${(Number(a.tamanho_bytes) / 1024).toFixed(1)} KB` : (isExternal ? 'Link Externo (0 KB)' : '0 KB');
+        const origem = isExternal ? 'Link Externo' : 'Cofre Privado (download autenticado no sistema)';
+        metaByAnexoId[a.id] = `ID:${a.id} | ${a.categoria || 'Documento'} | ${kb} | ${origem}`;
+        if (a.cliente_id) {
+          if (!metaByClienteId[a.cliente_id]) metaByClienteId[a.cliente_id] = [];
+          metaByClienteId[a.cliente_id].push(`${a.nome_arquivo || 'Documento'} (ID:${a.id})`);
         }
       }
 
       const rows = [
-        ['Tipo Registro', 'Nome / Descricao', 'CPF / CNJ / Cliente', 'Telefone / Categoria', 'Email / Valor', 'Status / Fase', 'Links dos Documentos Upados']
+        ['Tipo Registro', 'Nome / Descricao', 'CPF / CNJ / Cliente', 'Telefone / Categoria', 'Email / Valor', 'Status / Fase', 'Documentos (ID / Metadados)']
       ];
       (APP.admin.clientes || []).forEach(c => {
-        const docLinks = (linksByClienteId[c.id] || []).join(' | ');
-        rows.push(['CLIENTE', c.nome || '', c.cpf_cnpj || '', c.telefone || '', c.email || '', c.etapa_funil || '', docLinks || 'Sem documentos']);
+        const docRefs = (metaByClienteId[c.id] || []).join(' | ');
+        rows.push(['CLIENTE', c.nome || '', c.cpf_cnpj || '', c.telefone || '', c.email || '', c.etapa_funil || '', docRefs || 'Sem documentos']);
       });
       (APP.admin.processos || []).forEach(p => {
         const cli = (APP.admin.clientes || []).find(x => x.id === p.cliente_id);
-        const docLinks = p.cliente_id ? (linksByClienteId[p.cliente_id] || []).join(' | ') : '';
-        rows.push(['PROCESSO', p.titulo_acao || '', p.numero_cnj || '', p.tribunal || '', String(p.valor_causa || 0), p.fase_pipeline || '', docLinks || (cli ? cli.nome : '')]);
+        const docRefs = p.cliente_id ? (metaByClienteId[p.cliente_id] || []).join(' | ') : '';
+        rows.push(['PROCESSO', p.titulo_acao || '', p.numero_cnj || '', p.tribunal || '', String(p.valor_causa || 0), p.fase_pipeline || '', docRefs || (cli ? cli.nome : '')]);
       });
       (APP.admin.financeiro || []).forEach(f => {
         rows.push(['FINANCEIRO', f.descricao || '', f.forma_pagamento || '', f.categoria || '', String(f.valor || 0), f.status || '', '']);
@@ -6643,7 +6792,7 @@
           a.categoria || 'Documento',
           kb,
           a.visivel_cliente ? 'Visivel ao Cliente' : 'Restrito Advogada',
-          linkByAnexoId[a.id] || ''
+          metaByAnexoId[a.id] || `ID:${a.id}`
         ]);
       });
 
@@ -6657,101 +6806,14 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('Planilha gerada com todos os dados e links dos documentos!');
+      showToast('Planilha gerada com dados e IDs dos documentos (sem links assinados expostos)!');
     }
 
     function renderAcessosView() {
       const topBox = document.getElementById('acessos-health-and-whitelabel');
       if (topBox) {
-        const h = APP.admin.saude_sistema || {};
-        const db = h.banco_dados || { usado_mb: 12, limite_mb: 500, percentual: 2.4, restante_mb: 488, capacidade_estimada_clientes: 19900 };
-        const st = h.storage_arquivos || { usado_mb: 0.7, limite_mb: 1024, percentual: 0.1, restante_mb: 1023.3, total_arquivos: 9 };
-        const mt = h.metricas || { escritorios_ativos: 1, clientes_cadastrados: APP.admin.clientes.length };
-        const escAtual = APP.admin.escritorio || { nome_escritorio: 'NATHALIA LISBOA', subtitulo: 'ADVOCACIA & ASSISTÊNCIA JURÍDICA', whatsapp_oficial: ESCRITORIO_WHATSAPP };
-
-        topBox.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <!-- Termômetro de Saúde do Sistema (Feedback em Tempo Real) -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200/80 dark:border-slate-800 p-5 shadow-xs space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                    <i data-lucide="activity" class="w-4 h-4 text-emerald-600"></i>
-                    Saúde da Nuvem & Capacidade Gratuita (Tempo Real)
-                  </h3>
-                  <p class="text-xs sm:text-sm text-slate-500">Monitoramento preventivo automático contra lotação do banco ou lentidão</p>
-                </div>
-                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">
-                  ${esc(h.status_geral || 'SAUDÁVEL')}
-                </span>
-              </div>
-
-              <div class="space-y-3 text-sm">
-                <div>
-                  <div class="flex justify-between font-bold text-slate-700 dark:text-slate-200 mb-1">
-                    <span class="flex items-center gap-1.5"><i data-lucide="database" class="w-3.5 h-3.5 text-[#5C1618] dark:text-[#E5C888]"></i> Banco de Dados (Supabase Free)</span>
-                    <span class="font-mono">${db.usado_mb} MB / ${db.limite_mb} MB (${db.percentual}%)</span>
-                  </div>
-                  <div class="w-full h-2 bg-stone-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div class="h-full bg-emerald-600 rounded-full" style="width:${Math.max(2, Math.min(100, db.percentual))}%"></div>
-                  </div>
-                  <div class="text-xs sm:text-sm text-slate-500 mt-1">Espaço livre: <strong>${db.restante_mb} MB</strong> (suporta aprox. <strong>+${db.capacidade_estimada_clientes} clientes</strong> sem custo)</div>
-                </div>
-
-                <div>
-                  <div class="flex justify-between font-bold text-slate-700 dark:text-slate-200 mb-1">
-                    <span class="flex items-center gap-1.5"><i data-lucide="hard-drive" class="w-3.5 h-3.5 text-[#C8A25A]"></i> Multi-Cofre Privado (${getVaultPool().length}x 1 GB + 15 GB Drive Híbrido)</span>
-                    <span class="font-mono">${st.usado_mb} MB / ${getVaultPool().length * 1024} MB (${st.percentual}%)</span>
-                  </div>
-                  <div class="w-full h-2 bg-stone-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div class="h-full bg-[#C8A25A] rounded-full" style="width:${Math.max(1, Math.min(100, st.percentual))}%"></div>
-                  </div>
-                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-500 mt-1">
-                    <span>Livre no Cofre Interno: <strong>${((getVaultPool().length * 1024) - Number(st.usado_mb || 0)).toFixed(1)} MB</strong> + Compressão 10x Ativa</span>
-                    <button type="button" onclick="openMultiVaultModal()" class="text-[#5C1618] dark:text-[#E5C888] font-extrabold underline hover:opacity-80">
-                      + Somar Novo Cofre de 1 GB Grátis
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="pt-2 border-t border-stone-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs sm:text-sm text-slate-500">Escritórios ativos neste banco: <strong>${mt.escritorios_ativos || 1}</strong></span>
-<span class="text-xs sm:text-sm text-emerald-700 dark:text-emerald-400 font-bold">Backup disponível no final do Menu Lateral</span>
-              </div>
-            </div>
-
-            <!-- Painel White-Label & Multi-Escritório (SaaS) -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200/80 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between space-y-4">
-              <div>
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                    <i data-lucide="palette" class="w-4 h-4 text-[#C8A25A]"></i>
-                    Configuração White-Label & Multi-Escritório
-                  </h3>
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FDF8EE] text-[#5C1618] border border-[#C8A25A]/40">
-                    Opção A Ativa (Multi-Tenant)
-                  </span>
-                </div>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                  Personalize o nome, WhatsApp e cores deste escritório ou cadastre novos advogados clientes com isolamento total de dados.
-                </p>
-
-                <div class="mt-3 p-3.5 rounded-xl bg-stone-50 dark:bg-slate-800/50 border border-stone-200/70 dark:border-slate-800 text-xs space-y-1">
-                  <div>Marca Ativa: <strong>${esc(escAtual.nome_escritorio)} — ${esc(escAtual.subtitulo)}</strong></div>
-                  <div>WhatsApp Oficial: <strong class="font-mono">${esc(escAtual.whatsapp_oficial || ESCRITORIO_WHATSAPP)}</strong></div>
-                </div>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-200/70 dark:border-slate-800">
-                <button type="button" onclick="openWhiteLabelConfigModal()" class="px-3.5 py-2 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold flex items-center gap-1.5">
-                  <i data-lucide="palette" class="w-3.5 h-3.5"></i> Personalizar Marca / WhatsApp
-                </button>
-
-              </div>
-            </div>
-          </div>
-        `;
+        topBox.innerHTML = '';
+        topBox.classList.add('hidden');
       }
 
       const grid = document.getElementById('acessos-users-grid');
@@ -7014,8 +7076,8 @@
                           <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs space-y-1">
                             <div class="font-bold text-slate-800 dark:text-white">Sua dúvida: "${esc(d.pergunta_cliente)}"</div>
                             ${d.resposta_advogada
-                              ? `<div class="text-emerald-700 dark:text-emerald-400 font-semibold"><i data-lucide="scale" class="w-3 h-3 inline -mt-0.5 mr-1"></i> Resposta da Dra. Nathalia Lisboa: ${esc(d.resposta_advogada)}</div>`
-                              : `<div class="text-amber-700 text-xs sm:text-sm"><i data-lucide="clock" class="w-3.5 h-3.5 inline -mt-0.5 mr-1"></i> Enviada para a Dra. Nathalia Lisboa — você receberá retorno em breve.</div>`}
+                              ? `<div class="text-emerald-700 dark:text-emerald-400 font-semibold"><i data-lucide="scale" class="w-3 h-3 inline -mt-0.5 mr-1"></i> Resposta de ${esc(getOfficeBrandMeta().nomeAdv)}: ${esc(d.resposta_advogada)}</div>`
+                              : `<div class="text-amber-700 text-xs sm:text-sm"><i data-lucide="clock" class="w-3.5 h-3.5 inline -mt-0.5 mr-1"></i> Enviada para ${esc(getOfficeBrandMeta().nomeAdv)} — você receberá retorno em breve.</div>`}
                           </div>
                         `).join('')}
 
@@ -7291,9 +7353,11 @@
           const mime = comp.compressed ? 'image/jpeg' : mime0;
           if (file.size > CLIENT_DOC_MAX_BYTES) { showToast(`"${raw.name}" passa de 10 MB. Envie um arquivo menor.`, 'error'); continue; }
 
+          const escId = getActiveEscritorioId();
+          if (!escId) { showToast('Escritório da sessão não identificado. Recarregue a página.', 'error'); break; }
           const ext = ({ 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif' })[mime] || 'bin';
           const rand = Math.random().toString(36).slice(2, 8);
-          const path = `clientes/${cid}/enviados/${key}_${Date.now()}_${rand}.${ext}`;
+          const path = `${escId}/clientes/${cid}/enviados/${key}_${Date.now()}_${rand}.${ext}`;
 
           const { error: upErr } = await storageClient('vault_1').upload(path, file, { cacheControl: '3600', upsert: false, contentType: mime });
           if (upErr) { showToast(`Não foi possível enviar "${raw.name}". Tente novamente.`, 'error'); continue; }
@@ -7489,9 +7553,11 @@
     }
 
     function openProcessoModal(procId = null, defaultClienteId = null) {
+      const _officeAreas = (APP.admin.escritorio && Array.isArray(APP.admin.escritorio.areas_atuacao) && APP.admin.escritorio.areas_atuacao.length)
+        ? APP.admin.escritorio.areas_atuacao[0] : 'Cível';
       const p = APP.admin.processos.find(x => x.id === procId) || {
         id: '', cliente_id: defaultClienteId || APP.selectedClienteId || (APP.admin.clientes[0]?.id || ''),
-        numero_cnj: '', titulo_acao: '', area_direito: 'Cível', tribunal: 'TJSP',
+        numero_cnj: '', titulo_acao: '', area_direito: _officeAreas, tribunal: 'TJRJ',
         vara_comarca: '', parte_contraria: '', valor_causa: 0,
         fase_pipeline: 'Contrato fechado', proximo_prazo: '', descricao_prazo: '',
         classe_processual: '', assuntos_cnj: '',
@@ -8218,10 +8284,10 @@
               cliente_id: cliId,
               etapa_pipeline: 'Contrato Fechado',
               titulo_movimento: 'Contrato de Honorários Formalizado e Parcelamento Ativo',
-              orgao_julgador: 'Departamento Financeiro — Nathalia Lisboa Advocacia',
+              orgao_julgador: 'Departamento Financeiro — ' + getOfficeBrandMeta().nomeEsc,
               descricao_tecnica: `Formalizado contrato de honorários advocatícios (${desc}) no valor global de ${fmtMoney(total)} dividido em ${qtd} parcela(s) via ${forma}.`,
               explicacao_leiga: `O seu contrato de honorários foi registado com transparência total! Você já pode consultar o cronograma das ${qtd} parcela(s) na aba "Meus Honorários & Parcelas" do seu Portal.`,
-              proximo_passo_leigo: 'A Dra. Nathalia Lisboa dá seguimento imediato aos atos processuais do seu caso.',
+              proximo_passo_leigo: getOfficeBrandMeta().nomeAdv + ' dá seguimento imediato aos atos processuais do seu caso.',
               origem: 'Financeiro Integrado',
               visivel_cliente: true
             }
@@ -8686,12 +8752,14 @@
       const files = Array.from(event.target.files || []);
       if (!files.length) return;
       const targetVault = getActiveUploadVault();
+      const escId = getActiveEscritorioId();
+      if (!escId) return showToast('Escritório da sessão não identificado. Recarregue a página.', 'error');
 
       for (const file of files) {
         showToast(`Enviando "${file.name}" para o Banco de Peças...`, 'info');
         try {
           const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-          const rawPath = `pecas_modelos/${safeName}`;
+          const rawPath = `${escId}/pecas_modelos/${safeName}`;
           const storedPath = targetVault.id === 'vault_1' ? rawPath : `vault:${targetVault.id}:${rawPath}`;
 
           const { error: upErr } = await storageClient(targetVault.id).upload(rawPath, file, {
@@ -8739,8 +8807,10 @@
       showToast(`Anexando arquivo "${file.name}" em "${p.titulo}"...`, 'info');
       try {
         const targetVault = getActiveUploadVault();
+        const escId = getActiveEscritorioId();
+        if (!escId) throw new Error('Escritório da sessão não identificado.');
         const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-        const rawPath = `pecas_modelos/${safeName}`;
+        const rawPath = `${escId}/pecas_modelos/${safeName}`;
         const storedPath = targetVault.id === 'vault_1' ? rawPath : `vault:${targetVault.id}:${rawPath}`;
 
         const { error: upErr } = await storageClient(targetVault.id).upload(rawPath, file, {
@@ -8980,8 +9050,10 @@
       if (file) {
         showToast(`Enviando arquivo "${file.name}"...`, 'info');
         const targetVault = getActiveUploadVault();
+        const escId = getActiveEscritorioId();
+        if (!escId) return showToast('Escritório da sessão não identificado. Recarregue a página.', 'error');
         const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-        const rawPath = `pecas_modelos/${safeName}`;
+        const rawPath = `${escId}/pecas_modelos/${safeName}`;
         storagePath = targetVault.id === 'vault_1' ? rawPath : `vault:${targetVault.id}:${rawPath}`;
 
         const { error: upErr } = await storageClient(targetVault.id).upload(rawPath, file, {
@@ -9212,7 +9284,7 @@
               <div>
                 <div class="font-bold text-slate-900 dark:text-white">Confirme em "Adicionar"</div>
                 <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">
-                  Toque em <strong>Adicionar</strong> no canto superior direito. O ícone <strong>Nathalia Lisboa</strong> aparecerá na tela inicial do iPhone abrindo em tela cheia, sem barras do navegador.
+                  Toque em <strong>Adicionar</strong> no canto superior direito. O ícone <strong>${esc(getOfficeBrandMeta().nomeEsc)}</strong> aparecerá na tela inicial do iPhone abrindo em tela cheia, sem barras do navegador.
                 </p>
               </div>
             </li>

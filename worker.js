@@ -10,6 +10,8 @@
  */
 
 const DEFAULT_DATAJUD_PUBLIC_KEY = 'cDZHYzlZa0JadVREZDJCendQbXY6SkJlTzNjLV9TRENyQk1RdnFKZGRQdw==';
+const DEFAULT_SUPABASE_URL = 'https://zlnaushxdvuznlwmongk.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_U_vT8rFuKXlwF4_yUlfaUQ_WcXYtcbx';
 const TURNSTILE_TEST_SECRET = '1x0000000000000000000000000000000AA';
 const REALTIME_FETCH_TIMEOUT_MS = 6500;
 
@@ -327,6 +329,53 @@ async function fetchWithTimeout(targetUrl, init, timeoutMs = REALTIME_FETCH_TIME
   }
 }
 
+async function validateLegalSession(request, env = {}, requiredRole = 'advogada') {
+  const token = String(request.headers.get('x-legal-token') || '').trim();
+  if (token.length < 16) {
+    return { ok: false, status: 401, error: 'Sessão ausente ou inválida.' };
+  }
+
+  const supabaseUrl = String(env?.SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/+$/, '');
+  const supabaseKey = String(env?.SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY).trim();
+  if (!supabaseUrl || !supabaseKey) {
+    return { ok: false, status: 503, error: 'Serviço de validação de sessão indisponível.' };
+  }
+
+  try {
+    const res = await fetchWithTimeout(`${supabaseUrl}/rest/v1/rpc/legal_validate_session`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': supabaseKey,
+        'Authorization': `Bearer ${supabaseKey}`
+      },
+      body: JSON.stringify({
+        p_token: token,
+        p_required_role: requiredRole
+      })
+    }, 4500);
+
+    if (!res.ok) {
+      return { ok: false, status: 503, error: 'Não foi possível validar a sessão no servidor.' };
+    }
+
+    const data = await res.json();
+    if (!data || data.ok !== true) {
+      const errMsg = String(data?.error || 'Sessão inválida ou expirada.');
+      const status = /permiss|suspenso/i.test(errMsg) ? 403 : 401;
+      return { ok: false, status, error: errMsg };
+    }
+
+    return {
+      ok: true,
+      role: data.role || requiredRole,
+      escritorio_id: data.escritorio_id || null
+    };
+  } catch (_) {
+    return { ok: false, status: 503, error: 'Falha ao validar sessão no servidor.' };
+  }
+}
+
 async function queryMniEndpoint(endpointUrl, idConsultante, senhaConsultante, numeroProcesso) {
   if (!ALLOWED_MNI_ENDPOINTS.has(endpointUrl)) {
     throw new Error('Endpoint MNI bloqueado pela política Anti-SSRF.');
@@ -456,6 +505,12 @@ export default {
           'Retry-After': String(rate.retryAfterSec)
         });
       }
+
+      const auth = await validateLegalSession(request, env, 'advogada');
+      if (!auth.ok) {
+        return jsonResponse({ error: auth.error }, auth.status, requestId, corsHeaders);
+      }
+
       try {
         const body = await request.json();
         const courtAlias = String(body?.court || '').toLowerCase().trim();
@@ -533,6 +588,11 @@ export default {
           ...corsHeaders,
           'Retry-After': String(rate.retryAfterSec)
         });
+      }
+
+      const auth = await validateLegalSession(request, env, 'advogada');
+      if (!auth.ok) {
+        return jsonResponse({ ok: false, error: auth.error }, auth.status, requestId, corsHeaders);
       }
 
       try {
