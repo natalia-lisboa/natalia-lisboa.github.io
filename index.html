@@ -856,7 +856,7 @@
           </div>
 
           <!-- Gráficos Interativos Motion Graphics (Bento Gallery) -->
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="nl-bento-card bg-white dark:bg-slate-900 rounded-2xl border border-[#C8A25A]/30 dark:border-slate-800 p-5 sm:p-6">
               <div class="flex items-center justify-between pb-3 mb-4 border-b border-stone-100 dark:border-slate-800">
                 <div>
@@ -883,16 +883,6 @@
               </div>
             </div>
 
-            <div class="nl-bento-card bg-white dark:bg-slate-900 rounded-2xl border border-[#C8A25A]/30 dark:border-slate-800 p-5 sm:p-6">
-              <div class="flex items-center justify-between pb-3 mb-4 border-b border-stone-100 dark:border-slate-800">
-                <div>
-                  <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">Prazos Críticos da Semana</h3>
-                  <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Agenda processual e tarefas</p>
-                </div>
-                <button type="button" data-action="switch-admin-view" data-view="kanban" class="px-2.5 py-1 rounded-lg bg-[#5C1618]/10 hover:bg-[#5C1618] text-[#5C1618] hover:text-white dark:bg-slate-800 dark:text-[#E5C888] text-xs sm:text-sm font-bold transition">Ver Painel →</button>
-              </div>
-              <div id="dashboard-prazos-list" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
-            </div>
           </div>
         </section>
 
@@ -1097,24 +1087,40 @@
              VIEW D2: PUBLICAÇÕES DE PROCESSOS AGRUPADAS POR CLIENTE
              =================================================================== -->
         <section id="view-publicacoes" class="admin-view hidden animate-view space-y-5">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200/80 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2 flex-1">
-              <div class="relative min-w-[220px] flex-1 max-w-sm">
-                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input id="pub-search" type="text" oninput="renderPublicacoesView()" placeholder="Buscar por cliente, CNJ, título ou teor da publicação..."
-                  class="w-full pl-9 pr-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-xs sm:text-sm">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200/80 dark:border-slate-800 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2 flex-1">
+                <div class="relative min-w-[220px] flex-1 max-w-sm">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input id="pub-search" type="text" oninput="renderPublicacoesView()" placeholder="Buscar por cliente, CNJ, título ou teor da publicação..."
+                    class="w-full pl-9 pr-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-xs sm:text-sm">
+                </div>
+                <select id="pub-filter-cliente" onchange="renderPublicacoesView()" class="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold max-w-[240px]">
+                  <option value="">Todos os Clientes</option>
+                </select>
+                <select id="pub-filter-canal" onchange="renderPublicacoesView()" class="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold">
+                  <option value="oficiais">Todas as Publicações Oficiais</option>
+                  <option value="DJEN">Somente DJEN Oficial</option>
+                  <option value="MNI">Somente MNI Tempo Real</option>
+                  <option value="DataJud">Somente DataJud CNJ</option>
+                </select>
               </div>
-              <select id="pub-filter-cliente" onchange="renderPublicacoesView()" class="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold max-w-[240px]">
-                <option value="">Todos os Clientes</option>
-              </select>
-              <select id="pub-filter-canal" onchange="renderPublicacoesView()" class="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold">
-                <option value="oficiais">Todas as Publicações Oficiais</option>
-                <option value="DJEN">Somente DJEN Oficial</option>
-                <option value="MNI">Somente MNI Tempo Real</option>
-                <option value="DataJud">Somente DataJud CNJ</option>
-              </select>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="pub-last-sync-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300" title="Data e hora da última busca registrada em legal_sync_runs">
+                  <i data-lucide="clock" class="w-3.5 h-3.5 text-[#5C1618] dark:text-[#E5C888]"></i>
+                  <span>Última sincronização:</span>
+                  <strong id="pub-last-sync-time" class="text-slate-800 dark:text-white">Verificando...</strong>
+                </span>
+                <button id="btn-sync-publicacoes-now" type="button" data-action="sync-publicacoes-now"
+                  class="px-4 py-2 rounded-xl bg-[#5C1618] hover:bg-[#3E0E10] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer transition">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Buscar Publicações Agora
+                </button>
+              </div>
             </div>
-            <div id="pub-summary-stats" class="text-xs font-bold text-slate-500 dark:text-slate-300"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-100 dark:border-slate-800/80">
+              <div id="pub-summary-stats" class="text-xs font-bold text-slate-500 dark:text-slate-300"></div>
+              <div id="pub-sync-live-hint" class="text-xs text-slate-400 dark:text-slate-400"></div>
+            </div>
           </div>
 
           <div id="publicacoes-grouped-container" class="space-y-4"></div>
@@ -2599,7 +2605,7 @@
     // -------------------------------------------------------------------------
     // CARREGAMENTO DE DADOS DO PAINEL DA ADVOGADA
     // -------------------------------------------------------------------------
-    async function loadAdminBundle() {
+    async function loadAdminBundle(opts = {}) {
       const { data, error } = await sb.rpc('legal_get_admin_bundle', { p_token: APP.token });
       if (error || !data || !data.ok) {
         showToast('Sessão expirada. Faça login novamente.', 'error');
@@ -2662,8 +2668,13 @@
         APP.selectedProcessoId = APP.admin.processos[0].id;
       }
       updateSidebarBadges();
-      triggerBackgroundDataJudHarvest();
+      if (!opts || !opts.skipBgHarvest) {
+        triggerBackgroundDataJudHarvest();
+      }
       refreshMniStatusBadge();
+      if (!opts || !opts.skipSyncStatus) {
+        refreshPublicacoesSyncStatus();
+      }
       if (APP.token && !APP._kanbanAutoArchiveRan) {
         APP._kanbanAutoArchiveRan = true;
         sb.rpc('legal_kanban_baixa_automatica', { p_token: APP.token }).catch(() => {});
@@ -2682,9 +2693,15 @@
           const { data: b } = await sb.rpc('legal_get_admin_bundle', { p_token: APP.token });
           if (b && b.ok) {
             APP.admin.andamentos = b.andamentos || APP.admin.andamentos;
+            APP.admin.processos = b.processos || APP.admin.processos;
+            updateSidebarBadges();
+            renderPublicacoesView();
             if (APP.currentView === 'datajud') renderDataJudView();
             else if (APP.currentView === 'pipeline') renderPipelineView();
           }
+          refreshPublicacoesSyncStatus();
+        } else if (data && data.queued > 0) {
+          refreshPublicacoesSyncStatus();
         }
       } catch (_) {}
       APP._bgHarvestRunning = false;
@@ -2794,6 +2811,9 @@
       }
 
       renderCurrentAdminView();
+      if (viewName === 'publicacoes') {
+        refreshPublicacoesOnOpen();
+      }
     }
 
     function renderCurrentAdminView() {
@@ -3147,37 +3167,7 @@
 
       renderCaixaEntradaView();
 
-      // Render Prazos Críticos da Semana
-      const prazosList = document.getElementById('dashboard-prazos-list');
-      const combinedPrazos = [
-        ...prazosProcessos.map(p => ({
-          data: p.proximo_prazo,
-          titulo: p.descricao_prazo || 'Prazo Processual',
-          sub: `${p.tribunal} • ${p.numero_cnj}`,
-          tipo: 'Processo',
-          id: p.id
-        })),
-        ...tarefasPendentes.map(t => ({
-          data: t.data_vencimento,
-          titulo: t.titulo,
-          sub: `Painel de Atividades: ${t.coluna} (${t.prioridade})`,
-          tipo: 'Kanban',
-          id: t.id
-        }))
-      ].sort((a, b) => String(a.data).localeCompare(String(b.data)));
 
-      prazosList.innerHTML = combinedPrazos.map(item => `
-        <div ${item.tipo === 'Processo' ? `data-action="open-processo-pipeline" data-id="${esc(item.id)}"` : `data-action="switch-admin-view" data-view="kanban"`}
-          class="cursor-pointer p-3 rounded-xl border border-stone-200/80 dark:border-slate-800 hover:border-[#C8A25A] bg-stone-50/70 dark:bg-slate-800/50 flex items-center justify-between gap-2 transition">
-          <div class="min-w-0">
-            <div class="text-xs font-bold text-slate-800 dark:text-white truncate">${esc(item.titulo)}</div>
-            <div class="text-xs sm:text-sm text-slate-500 truncate">${esc(item.sub)}</div>
-          </div>
-          <span class="px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 text-xs sm:text-sm font-extrabold shrink-0">
-            ${fmtDate(item.data)}
-          </span>
-        </div>
-      `).join('') || `<div class="text-xs text-slate-400 text-center py-6">Nenhum prazo crítico pendente.</div>`;
 
       renderDashboardCharts();
     }
@@ -4388,7 +4378,8 @@
             explicacao_leiga: explicacao,
             proximo_passo_leigo: proximo,
             visivel_cliente: visivel,
-            origem: 'DataJud CNJ'
+            origem: 'DataJud CNJ',
+            canal_sincronizacao: 'DataJud CNJ'
           }
         });
         if (!error) {
@@ -5572,6 +5563,7 @@
             explicacao_leiga: m.explicacao_leiga,
             proximo_passo_leigo: m.proximo_passo_leigo || 'Acompanhamento ativo pelo escritório nos autos eletrônicos.',
             origem: 'DataJud CNJ',
+            canal_sincronizacao: 'DataJud CNJ',
             visivel_cliente: true
           }
         });
@@ -5636,6 +5628,9 @@
         } else if (APP.currentView === 'pipeline') {
           renderPipelineView();
         }
+        renderPublicacoesView();
+        updateSidebarBadges();
+        refreshPublicacoesSyncStatus();
 
         const clockEl = document.getElementById('dj-last-sync-clock');
         if (clockEl) {
@@ -5845,8 +5840,154 @@
     // -------------------------------------------------------------------------
     function isOfficialPublicacao(a) {
       if (!a) return false;
+      const origem = String(a.origem || '').toLowerCase();
+      if (origem === 'manual') return false;
       const canal = String(a.canal_sincronizacao || a.origem || '').toLowerCase();
-      return canal !== 'manual';
+      return canal !== 'manual' && canal !== '';
+    }
+
+    function renderPublicacoesSyncBadge(runOverride) {
+      const badgeEl = document.getElementById('pub-last-sync-badge');
+      const timeEl = document.getElementById('pub-last-sync-time');
+      const hintEl = document.getElementById('pub-sync-live-hint');
+      const run = runOverride !== undefined ? runOverride : (APP.admin && APP.admin.last_sync_run);
+
+      if (timeEl) {
+        const ts = run && (run.finalizado_em || run.executado_em);
+        if (ts) {
+          timeEl.textContent = fmtDateTime(ts);
+        } else if (APP._pubSyncStatusLoaded) {
+          timeEl.textContent = 'Ainda não realizada';
+        } else {
+          timeEl.textContent = 'Verificando...';
+        }
+      }
+
+      if (badgeEl && run) {
+        const st = String(run.status || 'ok').toLowerCase();
+        const fonteLabel = String(run.fonte || 'sincronizacao');
+        const consultados = Number(run.processos_consultados || 0);
+        const inseridos = Number(run.inseridos || 0);
+        badgeEl.title = `Última sincronização (${fonteLabel}) | Status: ${st} | Processos consultados: ${consultados} | Novas publicações: ${inseridos}`;
+        badgeEl.className = st === 'error'
+          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-xs font-semibold text-rose-700 dark:text-rose-200'
+          : st === 'partial'
+          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-xs font-semibold text-amber-800 dark:text-amber-200'
+          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300';
+      }
+
+      if (hintEl) {
+        if (APP._pubSyncRunning || APP._pubOpenRefreshRunning) {
+          hintEl.textContent = 'Atualizando publicações junto aos tribunais...';
+        } else if (run && (run.finalizado_em || run.executado_em)) {
+          const consultados = Number(run.processos_consultados || 0);
+          const inseridos = Number(run.inseridos || 0);
+          hintEl.textContent = `Última rodada: ${consultados} processo(s) consultado(s), ${inseridos} nova(s) publicação(ões)`;
+        } else {
+          hintEl.textContent = '';
+        }
+      }
+    }
+
+    async function refreshPublicacoesSyncStatus() {
+      if (!APP.token) return null;
+      try {
+        const { data, error } = await sb.rpc('legal_get_last_sync_run', { p_token: APP.token });
+        if (!error && data && data.ok) {
+          APP.admin.last_sync_run = data.run || null;
+          APP._pubSyncStatusLoaded = true;
+          renderPublicacoesSyncBadge();
+          return APP.admin.last_sync_run;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    async function buscarPublicacoesAgora(opts = {}) {
+      if (!APP.token || APP._pubSyncRunning) return;
+      const force = opts.force !== false;
+      const silent = Boolean(opts.silent);
+      APP._pubSyncRunning = true;
+
+      const btn = document.getElementById('btn-sync-publicacoes-now');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn && !silent) {
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Buscando Publicações...`;
+        refreshIcons();
+      }
+      renderPublicacoesSyncBadge();
+
+      try {
+        const { data: res, error } = await sb.rpc('legal_sync_publicacoes_agora', {
+          p_token: APP.token,
+          p_force: force
+        });
+
+        if (error || (res && res.ok === false)) {
+          if (!silent) {
+            showToast((res && res.error) || (error && error.message) || 'Erro ao buscar publicações.', 'error');
+          }
+          await loadAdminBundle({ skipBgHarvest: true, skipSyncStatus: true });
+          await refreshPublicacoesSyncStatus();
+          renderPublicacoesView();
+          updateSidebarBadges();
+          return;
+        }
+
+        if (res && res.last_sync_run !== undefined) {
+          APP.admin.last_sync_run = res.last_sync_run;
+          APP._pubSyncStatusLoaded = true;
+        }
+
+        await loadAdminBundle({ skipBgHarvest: true, skipSyncStatus: true });
+        if (!APP.admin.last_sync_run) {
+          await refreshPublicacoesSyncStatus();
+        }
+        renderPublicacoesView();
+        updateSidebarBadges();
+        renderPublicacoesSyncBadge();
+
+        if (!silent) {
+          if (res && res.cached_cooldown) {
+            showToast('Lista atualizada. A busca nos tribunais já foi executada há poucos segundos.', 'info');
+          } else if (res && res.ok) {
+            const consultados = Number(res.processos_consultados || 0);
+            const novos = Number(res.novos_andamentos || 0);
+            showToast(`Busca concluída: ${consultados} processo(s) consultado(s), ${novos} nova(s) publicação(ões)!`);
+          }
+        }
+      } catch (err) {
+        if (!silent) {
+          showToast('Erro ao buscar publicações: ' + (err.message || err), 'error');
+        }
+      } finally {
+        APP._pubSyncRunning = false;
+        if (btn && !silent) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml || `<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Buscar Publicações Agora`;
+        }
+        renderPublicacoesSyncBadge();
+        refreshIcons();
+      }
+    }
+
+    async function refreshPublicacoesOnOpen() {
+      if (!APP.token) return;
+      if (APP._pubSyncRunning || APP._pubOpenRefreshRunning) {
+        renderPublicacoesSyncBadge();
+        return;
+      }
+      APP._pubOpenRefreshRunning = true;
+      renderPublicacoesSyncBadge();
+      try {
+        await refreshPublicacoesSyncStatus();
+        await buscarPublicacoesAgora({ force: false, silent: true });
+      } catch (_) {}
+      finally {
+        APP._pubOpenRefreshRunning = false;
+        renderPublicacoesSyncBadge();
+      }
     }
 
     function toggleClientePublicacoesExpand(clienteId) {
@@ -5953,6 +6094,8 @@
             Nenhuma publicação encontrada para os filtros selecionados.
           </div>
         `;
+        renderPublicacoesSyncBadge();
+        refreshIcons();
         return;
       }
 
@@ -6046,6 +6189,7 @@
           </div>
         `;
       }).join('');
+      renderPublicacoesSyncBadge();
       refreshIcons();
     }
 
@@ -6553,6 +6697,7 @@
           explicacao_leiga: translateLegalMovementLocal(t.titulo, t.descricao || t.titulo, proc.fase_pipeline),
           proximo_passo_leigo: getOfficeBrandMeta().nomeAdv + ' segue acompanhando os próximos desdobramentos do seu caso.',
           origem: 'Kanban Jurídico',
+          canal_sincronizacao: 'Manual',
           visivel_cliente: true
         }
       });
@@ -8066,6 +8211,7 @@
             descricao_tecnica: `Processo ${rec.numero_cnj || ''} (${rec.titulo_acao}) cadastrado e vinculado ao cliente para acompanhamento processual contínuo.`,
             proximo_passo_leigo: 'A Dra. Nathalia Lisboa acompanha todas as publicações oficiais e atualizará você por aqui.',
             origem: 'Sistema Integrado',
+            canal_sincronizacao: 'Manual',
             visivel_cliente: true
           }
         });
@@ -8280,7 +8426,8 @@
         explicacao_leiga: document.getElementById('f-and-leiga').value.trim(),
         proximo_passo_leigo: document.getElementById('f-and-prox-passo')?.value.trim() || '',
         visivel_cliente: document.getElementById('f-and-visivel').checked,
-        origem: 'Manual'
+        origem: 'Manual',
+        canal_sincronizacao: 'Manual'
       };
       await sb.rpc('legal_save_record', {
         p_token: APP.token,
@@ -8613,6 +8760,7 @@
               explicacao_leiga: `O seu contrato de honorários foi registado com transparência total! Você já pode consultar o cronograma das ${qtd} parcela(s) na aba "Meus Honorários & Parcelas" do seu Portal.`,
               proximo_passo_leigo: getOfficeBrandMeta().nomeAdv + ' dá seguimento imediato aos atos processuais do seu caso.',
               origem: 'Financeiro Integrado',
+              canal_sincronizacao: 'Manual',
               visivel_cliente: true
             }
           });
@@ -9778,6 +9926,7 @@
         case 'open-andamento-modal': openAndamentoModal(d.id || null); break;
         case 'sync-current-process-datajud': syncCurrentProcessWithDataJud(); break;
         case 'sync-realtime': sincronizarProcessoTempoReal(d.force !== '0'); break;
+        case 'sync-publicacoes-now': buscarPublicacoesAgora({ force: true, silent: false }); break;
         case 'edit-current-pipeline-processo': editCurrentPipelineProcesso(); break;
         case 'open-mni-config-modal': openMniConfigModal(); break;
         case 'consultar-datajud-cnj': consultarDataJudCNJ(); break;
