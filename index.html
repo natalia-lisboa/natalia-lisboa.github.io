@@ -849,7 +849,7 @@
               </div>
               <div id="kpi-prazos-criticos" class="font-mono text-3xl sm:text-4xl font-extrabold tracking-tight text-rose-700 dark:text-rose-400 mt-3">0</div>
               <div class="mt-3 pt-2.5 border-t border-stone-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-semibold text-slate-500 group-hover:text-rose-700 dark:group-hover:text-rose-300 transition">
-                <span>Prazos processuais e Kanban</span>
+                <span>Prazos processuais e Painel de Atividades</span>
                 <i data-lucide="arrow-up-right" class="w-4 h-4 text-rose-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
               </div>
             </div>
@@ -3160,7 +3160,7 @@
         ...tarefasPendentes.map(t => ({
           data: t.data_vencimento,
           titulo: t.titulo,
-          sub: `Kanban: ${t.coluna} (${t.prioridade})`,
+          sub: `Painel de Atividades: ${t.coluna} (${t.prioridade})`,
           tipo: 'Kanban',
           id: t.id
         }))
@@ -3437,7 +3437,7 @@
               <div class="text-xs sm:text-sm text-slate-500">${esc(t.coluna)} • Vencimento: ${fmtDate(t.data_vencimento)}</div>
             </div>
             <button type="button" data-action="close-and-switch-view" data-view="kanban"
-              class="px-3 py-1.5 rounded-xl bg-[#5C1618] text-white text-xs font-bold">Ir ao Kanban</button>
+              class="px-3 py-1.5 rounded-xl bg-[#5C1618] text-white text-xs font-bold">Ver Atividades</button>
           </div>
         `).join('');
       }
@@ -3630,7 +3630,7 @@
             <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="font-extrabold text-slate-800 dark:text-white flex items-center gap-1.5">
-                  <i data-lucide="clipboard-list" class="w-3.5 h-3.5 inline -mt-0.5 mr-1"></i> Tarefas & Prazos no Kanban (${cliTarefas.length})
+                  <i data-lucide="clipboard-list" class="w-3.5 h-3.5 inline -mt-0.5 mr-1"></i> Tarefas & Prazos no Painel de Atividades (${cliTarefas.length})
                 </span>
                 <button type="button" data-action="open-kanban-modal" data-col="A Fazer" data-cli-id="${esc(cli.id)}"
                   class="px-2.5 py-1 rounded-lg bg-[#5C1618] text-white text-xs font-bold hover:bg-[#3E0E10]">
@@ -3647,7 +3647,7 @@
                     <button type="button" data-action="open-kanban-modal" data-id="${esc(t.id)}"
                       class="px-2 py-1 rounded bg-stone-200 dark:bg-slate-700 text-slate-800 dark:text-white text-xs font-bold shrink-0">Editar</button>
                   </div>
-                `).join('') || `<div class="text-xs sm:text-sm text-slate-400 py-2">Nenhuma tarefa pendente no Kanban.</div>`}
+                `).join('') || `<div class="text-xs sm:text-sm text-slate-400 py-2">Nenhuma tarefa pendente no Painel de Atividades.</div>`}
               </div>
             </div>
 
@@ -4190,7 +4190,7 @@
             ` : ''}
             <button type="button" data-action="open-kanban-modal" data-col="Pendente de Audiência/Prazo" data-cli-id="${esc(proc.cliente_id)}" data-proc-id="${esc(proc.id)}"
               class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-xs sm:text-sm font-bold hover:border-[#5C1618]">
-              <i data-lucide="clipboard-list" class="w-3.5 h-3.5 inline -mt-0.5 mr-1"></i> + Prazo no Kanban (${procTarefas.length})
+              <i data-lucide="clipboard-list" class="w-3.5 h-3.5 inline -mt-0.5 mr-1"></i> + Prazo no Painel de Atividades (${procTarefas.length})
             </button>
             <button type="button" data-action="open-honorarios-modal" data-cli-id="${esc(proc.cliente_id)}"
               class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-xs sm:text-sm font-bold hover:border-[#5C1618]">
@@ -8142,7 +8142,7 @@
                 <input id="f-and-orgao" value="${esc(a.orgao_julgador || '')}" placeholder="Ex: Gabinete do Juiz Titular" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800">
               </div>
               <div>
-                <label class="font-bold block mb-1">Ação / Prazo para a Advogada (Opcional — cria Kanban)</label>
+                <label class="font-bold block mb-1">Ação / Prazo para a Advogada (Opcional — cria no Painel de Atividades)</label>
                 <input id="f-and-prazo" value="${esc(a.prazo_sugerido || '')}" placeholder="Ex: Protocolar Réplica em 15 dias úteis" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800">
               </div>
             </div>
@@ -8376,7 +8376,7 @@
       openModal(`
         <form onsubmit="saveKanbanForm(event)" class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-slate-800">
-            <h3 class="text-base font-bold text-slate-900 dark:text-white">${t.id ? 'Editar Cartão Kanban' : 'Nova Tarefa / Prazo no Kanban (Integrado)'}</h3>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">${t.id ? 'Editar Cartão do Painel de Atividades' : 'Nova Tarefa / Prazo no Painel de Atividades (Integrado)'}</h3>
             <button type="button" data-action="close-modal">✕</button>
           </div>
           <input type="hidden" id="f-kan-id" value="${esc(t.id)}">
@@ -8493,7 +8493,7 @@
       closeModal();
       await loadAdminBundle();
       renderCurrentAdminView();
-      showToast('Cartão Kanban salvo!');
+      showToast('Cartão salvo no Painel de Atividades!');
     }
 
     function openHonorariosParceladosModal(defaultCliId = null) {
