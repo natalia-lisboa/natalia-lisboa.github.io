@@ -791,6 +791,60 @@
              =================================================================== -->
         <section id="view-dashboard" class="admin-view animate-view space-y-6">
           <!-- Caixinha de Alerta de Prazos (Topo do Painel Principal) -->
+                    <!-- =================================================================
+               BARRA DE PESQUISA GLOBAL INTUITIVA (TELA INICIAL)
+               ================================================================= -->
+          <div id="dashboard-global-search-box" class="relative z-20 nl-bento-card bg-white dark:bg-slate-900 rounded-2xl border border-[#C8A25A]/45 dark:border-slate-700 p-4 sm:p-5 shadow-[0_10px_28px_-14px_rgba(92,22,24,0.22)]">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#5C1618] to-[#3E0E10] text-[#E5C888] flex items-center justify-center shadow-xs">
+                  <i data-lucide="search" class="w-4 h-4"></i>
+                </span>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h2 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Pesquisa Global do Escritório</h2>
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Encontre clientes, CPF, processos (CNJ), publicações, atividades, financeiro, peças ou telas em segundos</p>
+                </div>
+              </div>
+              <div class="hidden sm:flex items-center gap-1.5 text-xs text-slate-400">
+                <span>Atalho rápido:</span>
+                <kbd class="px-2 py-0.5 rounded-md bg-[#FAF8F5] dark:bg-slate-800 border border-stone-200 dark:border-slate-700 font-mono text-xs font-bold text-slate-600 dark:text-slate-300">Ctrl + K</kbd>
+              </div>
+            </div>
+
+            <div class="relative">
+              <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-[#5C1618] dark:text-[#E5C888]">
+                <i data-lucide="search" class="w-5 h-5"></i>
+              </span>
+              <input
+                id="global-search-input"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Digite o nome do cliente, CPF, número CNJ, tribunal, publicação, atividade ou tela..."
+                class="w-full pl-11 pr-24 py-3.5 rounded-xl bg-[#FAF8F5] dark:bg-slate-950/80 border border-[#C8A25A]/45 dark:border-slate-700 focus:border-[#5C1618] dark:focus:border-[#C8A25A] focus:ring-2 focus:ring-[#C8A25A]/25 outline-none text-sm sm:text-base font-medium text-slate-900 dark:text-white placeholder:text-slate-400 transition"
+              >
+              <button
+                id="global-search-clear"
+                type="button"
+                class="hidden absolute inset-y-2 right-2 px-3 rounded-lg bg-stone-200/80 hover:bg-stone-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1 transition"
+                title="Limpar pesquisa"
+              >
+                <i data-lucide="x" class="w-3.5 h-3.5"></i> Limpar
+              </button>
+            </div>
+
+            <!-- Pílulas de filtro rápido por categoria -->
+            <div id="global-search-pills" class="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+
+            <!-- Painel de resultados instantâneos -->
+            <div
+              id="global-search-results"
+              class="hidden mt-2.5 rounded-xl bg-white dark:bg-slate-900 border border-[#C8A25A]/45 dark:border-slate-700 shadow-xl overflow-hidden"
+            ></div>
+          </div>
+
           <div id="dashboard-prazos-alert"></div>
 
           <!-- 4 Cards KPI Clicáveis (Bento 2.0 Spotlight Cards) -->
@@ -9747,6 +9801,929 @@
       renderCurrentAdminView();
       showToast('Registro removido.');
     }
+
+    // =========================================================================
+    // BARRA DE PESQUISA GLOBAL INTUITIVA (TELA INICIAL)
+    // Busca instantânea (0 reqs extras, R$ 0,00) com normalização sem acentos/
+    // pontuação, filtros por categoria, destaque anti-XSS e navegação por teclado.
+    // =========================================================================
+    const GLOBAL_SEARCH_CATEGORIES = [
+      { id: 'all', label: 'Tudo', icon: 'sparkles' },
+      { id: 'clientes', label: 'Clientes', icon: 'users' },
+      { id: 'processos', label: 'Processos', icon: 'scale' },
+      { id: 'publicacoes', label: 'Publicações', icon: 'newspaper' },
+      { id: 'kanban', label: 'Atividades', icon: 'kanban' },
+      { id: 'financeiro', label: 'Financeiro', icon: 'wallet' },
+      { id: 'pecas', label: 'Peças', icon: 'file-text' },
+      { id: 'duvidas', label: 'Dúvidas', icon: 'inbox' },
+      { id: 'acessos', label: 'Acessos', icon: 'key-round' },
+      { id: 'telas', label: 'Telas & Ações', icon: 'compass' }
+    ];
+
+    const GLOBAL_SEARCH_STATE = {
+      query: '',
+      category: 'all',
+      results: [],
+      activeIndex: -1,
+      open: false,
+      initialized: false
+    };
+
+    const GLOBAL_SEARCH_HISTORY_KEY = 'nl_global_search_history_v1';
+
+    function gsNormalizeText(value) {
+      return String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function gsNormalizeDigits(value) {
+      return String(value || '').replace(/\D/g, '');
+    }
+
+    function gsReadHistory() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(GLOBAL_SEARCH_HISTORY_KEY) || '[]');
+        if (!Array.isArray(raw)) return [];
+        return raw.filter(x => typeof x === 'string' && x.trim().length >= 2).slice(0, 5);
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function gsPushHistory(term) {
+      const clean = String(term || '').trim();
+      if (clean.length < 2 || clean.length > 80) return;
+      try {
+        const prev = gsReadHistory().filter(x => x.toLowerCase() !== clean.toLowerCase());
+        prev.unshift(clean);
+        localStorage.setItem(GLOBAL_SEARCH_HISTORY_KEY, JSON.stringify(prev.slice(0, 5)));
+      } catch (_) {}
+    }
+
+    function gsHighlightSafe(text, rawQuery) {
+      const str = String(text || '');
+      const tokens = gsNormalizeText(rawQuery).split(' ').filter(t => t.length >= 2);
+      if (!tokens.length || !str) return esc(str);
+
+      // Mapeia cada caractere normalizado para o índice no texto original (preserva acentos sem risco de XSS)
+      const normChars = [];
+      const origIndexes = [];
+      for (let i = 0; i < str.length; i++) {
+        const stripped = str[i].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        for (let k = 0; k < stripped.length; k++) {
+          normChars.push(stripped[k]);
+          origIndexes.push(i);
+        }
+      }
+      const normStr = normChars.join('');
+      const ranges = [];
+      for (const tok of tokens) {
+        let startPos = 0;
+        while (startPos < normStr.length) {
+          const found = normStr.indexOf(tok, startPos);
+          if (found === -1) break;
+          const origStart = origIndexes[found];
+          const origEnd = origIndexes[found + tok.length - 1] + 1;
+          ranges.push([origStart, origEnd]);
+          startPos = found + tok.length;
+        }
+      }
+      if (!ranges.length) return esc(str);
+
+      ranges.sort((a, b) => a[0] - b[0]);
+      const merged = [ranges[0]];
+      for (let i = 1; i < ranges.length; i++) {
+        const last = merged[merged.length - 1];
+        if (ranges[i][0] <= last[1]) {
+          last[1] = Math.max(last[1], ranges[i][1]);
+        } else {
+          merged.push(ranges[i]);
+        }
+      }
+
+      let out = '';
+      let cursor = 0;
+      for (const [s, e] of merged) {
+        if (s > cursor) out += esc(str.slice(cursor, s));
+        out += `<mark class="px-0.5 rounded bg-[#FAF3E3] dark:bg-[#C8A25A]/30 text-[#5C1618] dark:text-[#F5E0A8] font-extrabold">${esc(str.slice(s, e))}</mark>`;
+        cursor = e;
+      }
+      if (cursor < str.length) out += esc(str.slice(cursor));
+      return out;
+    }
+
+    function gsScoreMatch(tokens, digitQuery, primaryNorm, secondaryNorm, digitsHaystack) {
+      let score = 0;
+      for (const tok of tokens) {
+        const inPrimary = primaryNorm.includes(tok);
+        const inSecondary = secondaryNorm.includes(tok);
+        const tokDigits = gsNormalizeDigits(tok);
+        const inDigits = tokDigits.length >= 3 && digitsHaystack.includes(tokDigits);
+        if (!inPrimary && !inSecondary && !inDigits) {
+          return 0;
+        }
+        if (primaryNorm === tok) score += 120;
+        else if (primaryNorm.startsWith(tok)) score += 85;
+        else if (inPrimary) score += 55;
+        else if (inDigits) score += 50;
+        else if (inSecondary) score += 25;
+      }
+      if (digitQuery.length >= 4 && digitsHaystack.includes(digitQuery)) {
+        score += 45;
+      }
+      return score;
+    }
+
+    function gsBuildCatalog() {
+      const adm = APP.admin || {};
+      const clientes = Array.isArray(adm.clientes) ? adm.clientes : [];
+      const processos = Array.isArray(adm.processos) ? adm.processos : [];
+      const andamentos = Array.isArray(adm.andamentos) ? adm.andamentos : [];
+      const tarefas = Array.isArray(adm.tarefas_kanban) ? adm.tarefas_kanban : [];
+      const financeiro = Array.isArray(adm.financeiro) ? adm.financeiro : [];
+      const pecas = Array.isArray(adm.pecas_modelos) ? adm.pecas_modelos : [];
+      const duvidas = Array.isArray(adm.duvidas) ? adm.duvidas : [];
+      const users = Array.isArray(adm.users) ? adm.users : [];
+      const anexos = Array.isArray(adm.anexos) ? adm.anexos : [];
+
+      const clienteById = new Map(clientes.map(c => [c.id, c]));
+      const procById = new Map(processos.map(p => [p.id, p]));
+      const items = [];
+
+      // 1. Clientes
+      if (isModuleEnabled('clientes')) {
+        for (const c of clientes) {
+          const procCount = processos.filter(p => p.cliente_id === c.id).length;
+          const subtitle = [
+            c.cpf_cnpj ? `CPF/CNPJ: ${c.cpf_cnpj}` : '',
+            c.telefone || '',
+            c.email || '',
+            c.etapa_funil || '',
+            `${procCount} processo(s)`
+          ].filter(Boolean).join(' • ');
+          items.push({
+            uid: `cli:${c.id}`,
+            category: 'clientes',
+            categoryLabel: 'Cliente',
+            icon: 'user',
+            badge: c.status_cliente || 'Ativo',
+            badgeCls: c.status_cliente === 'Inativo'
+              ? 'bg-stone-200 text-stone-700 dark:bg-slate-800 dark:text-slate-300'
+              : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
+            title: c.nome || 'Cliente sem nome',
+            subtitle,
+            primaryNorm: gsNormalizeText(c.nome),
+            secondaryNorm: gsNormalizeText(`${c.cpf_cnpj || ''} ${c.email || ''} ${c.telefone || ''} ${c.etapa_funil || ''} ${c.observacoes || ''}`),
+            digits: gsNormalizeDigits(`${c.cpf_cnpj || ''} ${c.telefone || ''}`),
+            exec: () => {
+              APP.selectedClienteId = c.id;
+              switchAdminView('clientes');
+            }
+          });
+        }
+      }
+
+      // 2. Processos
+      if (isModuleEnabled('pipeline')) {
+        for (const p of processos) {
+          const cli = clienteById.get(p.cliente_id) || {};
+          const title = p.numero_cnj || p.titulo_acao || 'Processo sem CNJ';
+          const subtitle = [
+            cli.nome || 'Sem cliente vinculado',
+            p.titulo_acao && p.numero_cnj ? p.titulo_acao : '',
+            p.tribunal || '',
+            p.parte_contraria ? `vs. ${p.parte_contraria}` : '',
+            p.fase_atual || ''
+          ].filter(Boolean).join(' • ');
+          items.push({
+            uid: `proc:${p.id}`,
+            category: 'processos',
+            categoryLabel: 'Processo',
+            icon: 'scale',
+            badge: p.tribunal || p.status_processo || 'Ativo',
+            badgeCls: 'bg-[#FAF3E3] text-[#5C1618] border border-[#C8A25A]/40 dark:bg-[#5C1618]/40 dark:text-[#E5C888]',
+            title,
+            subtitle,
+            primaryNorm: gsNormalizeText(`${p.numero_cnj || ''} ${p.titulo_acao || ''}`),
+            secondaryNorm: gsNormalizeText(`${cli.nome || ''} ${p.tribunal || ''} ${p.vara_comarca || ''} ${p.parte_contraria || ''} ${p.fase_atual || ''} ${p.status_processo || ''} ${p.resumo_caso || ''}`),
+            digits: gsNormalizeDigits(`${p.numero_cnj || ''} ${cli.cpf_cnpj || ''}`),
+            exec: () => {
+              APP.selectedProcessoId = p.id;
+              switchAdminView('pipeline');
+            }
+          });
+        }
+      }
+
+      // 3. Publicações & Andamentos
+      if (isModuleEnabled('pipeline')) {
+        for (const a of andamentos) {
+          const proc = procById.get(a.processo_id) || {};
+          const cli = clienteById.get(proc.cliente_id) || {};
+          const isPub = typeof isOfficialPublicacao === 'function' ? isOfficialPublicacao(a) : false;
+          const dtLabel = a.data_hora ? fmtDate(a.data_hora) : '';
+          const excerpt = String(a.explicacao_leiga || a.descricao_tecnica || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+          const subtitle = [
+            dtLabel,
+            cli.nome || '',
+            proc.numero_cnj || '',
+            excerpt
+          ].filter(Boolean).join(' • ');
+          items.push({
+            uid: `and:${a.id}`,
+            category: 'publicacoes',
+            categoryLabel: isPub ? 'Publicação' : 'Andamento',
+            icon: isPub ? 'newspaper' : 'file-clock',
+            badge: a.canal_sincronizacao || a.origem || (isPub ? 'DJEN' : 'Andamento'),
+            badgeCls: isPub
+              ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200'
+              : 'bg-stone-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+            title: a.titulo_movimento || 'Movimentação processual',
+            subtitle,
+            primaryNorm: gsNormalizeText(`${a.titulo_movimento || ''} ${proc.numero_cnj || ''}`),
+            secondaryNorm: gsNormalizeText(`${cli.nome || ''} ${a.descricao_tecnica || ''} ${a.explicacao_leiga || ''} ${a.canal_sincronizacao || ''} ${a.origem || ''}`),
+            digits: gsNormalizeDigits(proc.numero_cnj || ''),
+            exec: () => {
+              if (proc.id) {
+                APP.selectedProcessoId = proc.id;
+                switchAdminView(isPub ? 'publicacoes' : 'pipeline');
+              } else {
+                switchAdminView('publicacoes');
+              }
+            }
+          });
+        }
+      }
+
+      // 4. Atividades (Kanban)
+      if (isModuleEnabled('kanban')) {
+        for (const t of tarefas) {
+          const cli = clienteById.get(t.cliente_id) || {};
+          const proc = procById.get(t.processo_id) || {};
+          const subtitle = [
+            t.coluna || 'A Fazer',
+            t.data_vencimento ? `Prazo: ${fmtDate(t.data_vencimento)}` : '',
+            cli.nome || '',
+            proc.numero_cnj || '',
+            t.prioridade ? `Prioridade: ${t.prioridade}` : ''
+          ].filter(Boolean).join(' • ');
+          items.push({
+            uid: `kan:${t.id}`,
+            category: 'kanban',
+            categoryLabel: 'Atividade',
+            icon: 'kanban',
+            badge: t.coluna || 'Atividade',
+            badgeCls: t.coluna === 'Concluído'
+              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+              : 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-200',
+            title: t.titulo || 'Atividade sem título',
+            subtitle,
+            primaryNorm: gsNormalizeText(t.titulo),
+            secondaryNorm: gsNormalizeText(`${t.descricao || ''} ${t.coluna || ''} ${t.prioridade || ''} ${cli.nome || ''} ${proc.numero_cnj || ''}`),
+            digits: gsNormalizeDigits(proc.numero_cnj || ''),
+            exec: () => {
+              if (typeof openPrazoAlertTask === 'function') {
+                openPrazoAlertTask(t.id);
+              } else {
+                switchAdminView('kanban');
+              }
+            }
+          });
+        }
+      }
+
+      // 5. Financeiro & Honorários
+      if (isModuleEnabled('financeiro')) {
+        for (const f of financeiro) {
+          const cli = clienteById.get(f.cliente_id) || {};
+          const subtitle = [
+            fmtMoney(f.valor || 0),
+            f.tipo || 'Receita',
+            f.data_vencimento ? `Venc: ${fmtDate(f.data_vencimento)}` : '',
+            cli.nome || ''
+          ].filter(Boolean).join(' • ');
+          items.push({
+            uid: `fin:${f.id}`,
+            category: 'financeiro',
+            categoryLabel: 'Financeiro',
+            icon: 'wallet',
+            badge: f.status || 'Pendente',
+            badgeCls: f.status === 'Pago'
+              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+              : 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200',
+            title: f.descricao || 'Lançamento financeiro',
+            subtitle,
+            primaryNorm: gsNormalizeText(`${f.descricao || ''} ${cli.nome || ''}`),
+            secondaryNorm: gsNormalizeText(`${f.tipo || ''} ${f.status || ''} ${f.categoria || ''} ${f.valor || ''} ${f.data_vencimento || ''}`),
+            digits: gsNormalizeDigits(`${f.valor || ''}`),
+            exec: () => {
+              switchAdminView('financeiro');
+            }
+          });
+        }
+      }
+
+      // 6. Banco de Peças & Documentos/Anexos
+      if (isModuleEnabled('pecas')) {
+        for (const pm of pecas) {
+          const subtitle = [
+            pm.categoria || 'Modelo',
+            pm.area_direito || '',
+            pm.arquivo_nome || ''
+          ].filter(Boolean).join(' • ');
+          items.push({
+            uid: `peca:${pm.id}`,
+            category: 'pecas',
+            categoryLabel: 'Peça Modelo',
+            icon: 'file-text',
+            badge: pm.categoria || 'Peça',
+            badgeCls: 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-200',
+            title: pm.titulo || pm.arquivo_nome || 'Peça sem título',
+            subtitle,
+            primaryNorm: gsNormalizeText(`${pm.titulo || ''} ${pm.arquivo_nome || ''}`),
+            secondaryNorm: gsNormalizeText(`${pm.categoria || ''} ${pm.area_direito || ''} ${pm.conteudo_texto || ''}`),
+            digits: '',
+            exec: () => {
+              switchAdminView('pecas');
+            }
+          });
+        }
+      }
+
+      // Documentos/Anexos dos clientes (aparecem na categoria Clientes / Peças)
+      if (isModuleEnabled('clientes')) {
+        for (const anx of anexos) {
+          const cli = clienteById.get(anx.cliente_id) || {};
+          const subtitle = [
+            cli.nome ? `Cliente: ${cli.nome}` : '',
+            anx.tipo_documento || anx.categoria || 'Documento',
+            anx.visivel_cliente ? 'Visível ao cliente' : 'Uso interno'
+          ].filter(Boolean).join(' • ');
+          items.push({
+            uid: `anx:${anx.id}`,
+            category: 'clientes',
+            categoryLabel: 'Documento',
+            icon: 'paperclip',
+            badge: 'Anexo',
+            badgeCls: 'bg-stone-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+            title: anx.nome_arquivo || anx.titulo || 'Documento anexado',
+            subtitle,
+            primaryNorm: gsNormalizeText(`${anx.nome_arquivo || ''} ${anx.titulo || ''}`),
+            secondaryNorm: gsNormalizeText(`${cli.nome || ''} ${anx.tipo_documento || ''} ${anx.categoria || ''}`),
+            digits: '',
+            exec: () => {
+              if (anx.cliente_id) {
+                APP.selectedClienteId = anx.cliente_id;
+                switchAdminView('clientes');
+              } else if (typeof openAnexo === 'function') {
+                openAnexo(anx.id);
+              }
+            }
+          });
+        }
+      }
+
+      // 7. Dúvidas do Cliente
+      if (isModuleEnabled('caixa_entrada')) {
+        for (const d of duvidas) {
+          const cli = clienteById.get(d.cliente_id) || {};
+          const proc = procById.get(d.processo_id) || {};
+          items.push({
+            uid: `duv:${d.id}`,
+            category: 'duvidas',
+            categoryLabel: 'Dúvida',
+            icon: 'message-circle-question',
+            badge: d.status || 'Pendente',
+            badgeCls: d.status === 'Respondida'
+              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+              : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200',
+            title: d.pergunta_cliente || 'Dúvida enviada pelo cliente',
+            subtitle: [cli.nome || 'Cliente', proc.numero_cnj || '', d.resposta_advogada ? 'Respondida' : 'Aguardando resposta'].filter(Boolean).join(' • '),
+            primaryNorm: gsNormalizeText(`${d.pergunta_cliente || ''} ${cli.nome || ''}`),
+            secondaryNorm: gsNormalizeText(`${d.resposta_advogada || ''} ${proc.numero_cnj || ''} ${d.status || ''}`),
+            digits: gsNormalizeDigits(proc.numero_cnj || ''),
+            exec: () => {
+              switchAdminView('caixa-entrada');
+            }
+          });
+        }
+      }
+
+      // 8. Acessos do Cliente (RBAC)
+      for (const u of users) {
+        const cli = clienteById.get(u.cliente_id) || {};
+        items.push({
+          uid: `usr:${u.id}`,
+          category: 'acessos',
+          categoryLabel: 'Acesso RBAC',
+          icon: 'key-round',
+          badge: u.status || (u.ativo === false ? 'Bloqueado' : 'Ativo'),
+          badgeCls: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200',
+          title: `${u.username || ''} ${u.nome_exibicao ? '— ' + u.nome_exibicao : ''}`.trim(),
+          subtitle: [u.role === 'advogada' ? 'Advogada' : 'Portal do Cliente', cli.nome || ''].filter(Boolean).join(' • '),
+          primaryNorm: gsNormalizeText(`${u.username || ''} ${u.nome_exibicao || ''}`),
+          secondaryNorm: gsNormalizeText(`${cli.nome || ''} ${u.role || ''} acesso login senha rbac`),
+          digits: '',
+          exec: () => {
+            switchAdminView('acessos');
+          }
+        });
+      }
+
+      // 9. Telas & Ações Rápidas do Sistema
+      const quickNav = [
+        {
+          uid: 'nav:clientes',
+          mod: 'clientes',
+          title: 'Meus Clientes',
+          subtitle: 'Abrir carteira de clientes, fichas completas e documentos',
+          keywords: 'clientes carteira cadastro ficha documentos anexos cpf',
+          icon: 'users',
+          badge: 'Tela',
+          exec: () => switchAdminView('clientes')
+        },
+        {
+          uid: 'nav:pipeline',
+          mod: 'pipeline',
+          title: 'Registro e Andamentos Processuais',
+          subtitle: 'Acompanhar processos, 9 fases do funil, MNI e DataJud CNJ',
+          keywords: 'processos pipeline funil andamentos cnj datajud tribunal mni',
+          icon: 'git-branch',
+          badge: 'Tela',
+          exec: () => switchAdminView('pipeline')
+        },
+        {
+          uid: 'nav:publicacoes',
+          mod: 'pipeline',
+          title: 'Publicações (DJEN / Diário Oficial)',
+          subtitle: 'Ver intimações e publicações oficiais sincronizadas',
+          keywords: 'publicacoes djen diario oficial intimacoes prazos sincronizar',
+          icon: 'newspaper',
+          badge: 'Tela',
+          exec: () => switchAdminView('publicacoes')
+        },
+        {
+          uid: 'nav:kanban',
+          mod: 'kanban',
+          title: 'Painel de Atividades (Kanban)',
+          subtitle: 'Gerenciar tarefas, colunas e prazos do escritório',
+          keywords: 'kanban atividades tarefas prazos audiencias quadro',
+          icon: 'kanban',
+          badge: 'Tela',
+          exec: () => switchAdminView('kanban')
+        },
+        {
+          uid: 'nav:financeiro',
+          mod: 'financeiro',
+          title: 'Financeiro & Honorários',
+          subtitle: 'Receitas, despesas, parcelas e fluxo de caixa',
+          keywords: 'financeiro honorarios parcelas receitas despesas caixa cobrar',
+          icon: 'wallet',
+          badge: 'Tela',
+          exec: () => switchAdminView('financeiro')
+        },
+        {
+          uid: 'nav:pecas',
+          mod: 'pecas',
+          title: 'Banco de Peças',
+          subtitle: 'Modelos de petições, contratos e preenchimento automático Word',
+          keywords: 'pecas modelos peticoes word contratos procuracao',
+          icon: 'file-text',
+          badge: 'Tela',
+          exec: () => switchAdminView('pecas')
+        },
+        {
+          uid: 'nav:duvidas',
+          mod: 'caixa_entrada',
+          title: 'Dúvidas do Cliente',
+          subtitle: 'Caixa de entrada de mensagens enviadas pelo Portal do Cliente',
+          keywords: 'duvidas caixa entrada mensagens whatsapp portal cliente',
+          icon: 'inbox',
+          badge: 'Tela',
+          exec: () => switchAdminView('caixa-entrada')
+        },
+        {
+          uid: 'nav:acessos',
+          mod: null,
+          title: 'Acessos do Cliente (RBAC)',
+          subtitle: 'Criar ou editar logins e senhas do Portal do Cliente',
+          keywords: 'acessos rbac login senha usuarios portal cliente',
+          icon: 'key-round',
+          badge: 'Tela',
+          exec: () => switchAdminView('acessos')
+        },
+        {
+          uid: 'act:novo-cliente',
+          mod: 'clientes',
+          title: 'Cadastrar Novo Cliente',
+          subtitle: 'Ação rápida: abre o formulário de cadastro de cliente',
+          keywords: 'novo cliente cadastrar adicionar criar cliente',
+          icon: 'user-plus',
+          badge: 'Ação Rápida',
+          exec: () => openClienteModal(null)
+        },
+        {
+          uid: 'act:novo-processo',
+          mod: 'pipeline',
+          title: 'Cadastrar Novo Processo',
+          subtitle: 'Ação rápida: abre o formulário de novo processo CNJ',
+          keywords: 'novo processo cadastrar adicionar cnj acao',
+          icon: 'folder-plus',
+          badge: 'Ação Rápida',
+          exec: () => openProcessoModal(null, null)
+        },
+        {
+          uid: 'act:nova-tarefa',
+          mod: 'kanban',
+          title: 'Criar Nova Atividade / Prazo',
+          subtitle: 'Ação rápida: cria um novo cartão no Painel de Atividades',
+          keywords: 'nova atividade tarefa prazo kanban criar',
+          icon: 'plus-circle',
+          badge: 'Ação Rápida',
+          exec: () => openKanbanModal(null, 'A Fazer', null, null)
+        },
+        {
+          uid: 'act:cofre',
+          mod: null,
+          title: 'Gerenciar Cofre de Documentos',
+          subtitle: 'Ver consumo de espaço (MB) e servidores de arquivos',
+          keywords: 'cofre documentos espaco armazenamento storage mb gb',
+          icon: 'hard-drive',
+          badge: 'Ação Rápida',
+          exec: () => openMultiVaultModal()
+        },
+        {
+          uid: 'act:backup',
+          mod: null,
+          title: 'Baixar Planilha (Backup CSV)',
+          subtitle: 'Exporta os dados do escritório em planilha segura',
+          keywords: 'backup exportar planilha csv excel baixar',
+          icon: 'download',
+          badge: 'Ação Rápida',
+          exec: () => exportOfficeBackupCSV()
+        },
+        {
+          uid: 'act:preview-cliente',
+          mod: null,
+          title: 'Testar Visão do Cliente',
+          subtitle: 'Visualizar exatamente o que o cliente vê no Portal',
+          keywords: 'visao cliente preview testar portal',
+          icon: 'external-link',
+          badge: 'Ação Rápida',
+          exec: () => openClientPreviewModal()
+        }
+      ];
+
+      for (const nav of quickNav) {
+        if (nav.mod && !isModuleEnabled(nav.mod)) continue;
+        items.push({
+          uid: nav.uid,
+          category: 'telas',
+          categoryLabel: nav.badge,
+          icon: nav.icon,
+          badge: nav.badge,
+          badgeCls: nav.badge === 'Ação Rápida'
+            ? 'bg-[#5C1618] text-[#FAF8F5] dark:bg-[#C8A25A] dark:text-[#28080A]'
+            : 'bg-stone-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200',
+          title: nav.title,
+          subtitle: nav.subtitle,
+          primaryNorm: gsNormalizeText(nav.title),
+          secondaryNorm: gsNormalizeText(`${nav.subtitle} ${nav.keywords}`),
+          digits: '',
+          exec: nav.exec
+        });
+      }
+
+      return items;
+    }
+
+    function gsRenderCategoryPills(allMatches) {
+      const wrap = document.getElementById('global-search-pills');
+      if (!wrap) return;
+      const counts = { all: allMatches ? allMatches.length : 0 };
+      if (Array.isArray(allMatches)) {
+        for (const m of allMatches) {
+          counts[m.category] = (counts[m.category] || 0) + 1;
+        }
+      }
+      const hasQuery = gsNormalizeText(GLOBAL_SEARCH_STATE.query).length > 0;
+      wrap.innerHTML = GLOBAL_SEARCH_CATEGORIES.map(cat => {
+        const active = GLOBAL_SEARCH_STATE.category === cat.id;
+        const cnt = counts[cat.id] || 0;
+        const countBadge = hasQuery
+          ? `<span class="ml-1 px-1.5 py-0.2 rounded-full text-xs font-mono font-bold ${active ? 'bg-white/20 text-white dark:bg-black/20 dark:text-[#28080A]' : 'bg-stone-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}">${cnt}</span>`
+          : '';
+        return `
+          <button type="button" data-gs-cat="${esc(cat.id)}"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap ${
+              active
+                ? 'bg-[#5C1618] text-white dark:bg-[#C8A25A] dark:text-[#28080A] shadow-xs'
+                : 'bg-[#FAF8F5] dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-[#C8A25A]/30 dark:border-slate-700 hover:border-[#C8A25A]'
+            }">
+            <i data-lucide="${esc(cat.icon)}" class="w-3.5 h-3.5"></i>
+            <span>${esc(cat.label)}</span>
+            ${countBadge}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function gsRenderDropdown() {
+      const panel = document.getElementById('global-search-results');
+      const clearBtn = document.getElementById('global-search-clear');
+      if (!panel) return;
+
+      const rawQ = GLOBAL_SEARCH_STATE.query || '';
+      const normQ = gsNormalizeText(rawQ);
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', rawQ.length === 0);
+      }
+
+      if (!GLOBAL_SEARCH_STATE.open && !normQ) {
+        panel.classList.add('hidden');
+        gsRenderCategoryPills(null);
+        refreshIcons();
+        return;
+      }
+
+      const catalog = gsBuildCatalog();
+
+      // Estado focado sem texto: mostra histórico recente + atalhos intuitivos
+      if (!normQ) {
+        gsRenderCategoryPills(null);
+        const history = gsReadHistory();
+        const quickItems = catalog.filter(i => i.category === 'telas').slice(0, 6);
+        GLOBAL_SEARCH_STATE.results = quickItems;
+        GLOBAL_SEARCH_STATE.activeIndex = -1;
+
+        const histHtml = history.length ? `
+          <div class="px-4 pt-3 pb-2 border-b border-stone-100 dark:border-slate-800">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Pesquisas recentes</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${history.map(h => `
+                <button type="button" data-gs-suggest="${esc(h)}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF8F5] dark:bg-slate-800 border border-[#C8A25A]/30 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#C8A25A] transition">
+                  <i data-lucide="history" class="w-3.5 h-3.5 text-[#C8A25A]"></i> ${esc(h)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        ` : '';
+
+        panel.innerHTML = `
+          ${histHtml}
+          <div class="p-3">
+            <div class="px-2 pb-2 flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Acesso Rápido</span>
+              <span class="text-xs text-slate-400">Use as setas e Enter para navegar</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              ${quickItems.map((item, idx) => `
+                <button type="button" data-gs-idx="${idx}"
+                  class="w-full text-left flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#FAF5EB] dark:hover:bg-slate-800/90 transition border border-transparent hover:border-[#C8A25A]/35">
+                  <span class="w-9 h-9 rounded-xl bg-[#FAF3E3] dark:bg-[#5C1618]/40 text-[#5C1618] dark:text-[#E5C888] border border-[#C8A25A]/30 flex items-center justify-center shrink-0">
+                    <i data-lucide="${esc(item.icon)}" class="w-4 h-4"></i>
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${esc(item.title)}</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 truncate">${esc(item.subtitle)}</div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        panel.classList.remove('hidden');
+        refreshIcons();
+        return;
+      }
+
+      // Busca ativa com pontuação
+      const tokens = normQ.split(' ').filter(Boolean);
+      const digitQuery = gsNormalizeDigits(rawQ);
+      const scoredAll = [];
+      for (const item of catalog) {
+        const s = gsScoreMatch(tokens, digitQuery, item.primaryNorm, item.secondaryNorm, item.digits);
+        if (s > 0) {
+          scoredAll.push({ ...item, _score: s });
+        }
+      }
+      scoredAll.sort((a, b) => b._score - a._score);
+      gsRenderCategoryPills(scoredAll);
+
+      const filtered = GLOBAL_SEARCH_STATE.category === 'all'
+        ? scoredAll
+        : scoredAll.filter(x => x.category === GLOBAL_SEARCH_STATE.category);
+
+      const visible = filtered.slice(0, 18);
+      GLOBAL_SEARCH_STATE.results = visible;
+      if (GLOBAL_SEARCH_STATE.activeIndex >= visible.length) {
+        GLOBAL_SEARCH_STATE.activeIndex = visible.length > 0 ? 0 : -1;
+      }
+
+      if (!visible.length) {
+        panel.innerHTML = `
+          <div class="p-6 text-center space-y-2">
+            <div class="w-11 h-11 mx-auto rounded-2xl bg-[#FAF3E3] dark:bg-slate-800 text-[#5C1618] dark:text-[#E5C888] flex items-center justify-center border border-[#C8A25A]/35">
+              <i data-lucide="search-x" class="w-5 h-5"></i>
+            </div>
+            <div class="text-sm font-bold text-slate-800 dark:text-slate-100">Nenhum resultado encontrado para "${esc(rawQ)}"</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Tente buscar pelo primeiro nome do cliente, parte do número CNJ, tribunal (ex.: TJRJ) ou mude o filtro para <strong>Tudo</strong>.</p>
+          </div>
+        `;
+        panel.classList.remove('hidden');
+        refreshIcons();
+        return;
+      }
+
+      const rowsHtml = visible.map((item, idx) => {
+        const isActive = idx === GLOBAL_SEARCH_STATE.activeIndex;
+        return `
+          <button type="button" data-gs-idx="${idx}"
+            class="w-full text-left flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl transition border ${
+              isActive
+                ? 'bg-[#FAF3E3] dark:bg-slate-800 border-[#C8A25A] shadow-2xs'
+                : 'border-transparent hover:bg-[#FAF8F5] dark:hover:bg-slate-800/80 hover:border-[#C8A25A]/30'
+            }">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <span class="w-9 h-9 rounded-xl bg-[#FAF3E3] dark:bg-[#5C1618]/40 text-[#5C1618] dark:text-[#E5C888] border border-[#C8A25A]/30 flex items-center justify-center shrink-0">
+                <i data-lucide="${esc(item.icon)}" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${gsHighlightSafe(item.title, rawQ)}</span>
+                  <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-xs font-bold shrink-0 ${item.badgeCls}">${esc(item.badge)}</span>
+                </div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${gsHighlightSafe(item.subtitle, rawQ)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-semibold text-slate-400 hidden md:inline">${esc(item.categoryLabel)}</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#C8A25A]"></i>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      panel.innerHTML = `
+        <div class="px-4 py-2.5 border-b border-stone-100 dark:border-slate-800 flex items-center justify-between gap-2 bg-[#FAF8F5]/70 dark:bg-slate-900/70">
+          <span class="text-xs font-extrabold text-slate-600 dark:text-slate-300">
+            ${filtered.length} resultado(s) encontrado(s)${filtered.length > visible.length ? ` (mostrando os ${visible.length} mais relevantes)` : ''}
+          </span>
+          <span class="text-xs text-slate-400 hidden sm:inline">Enter para abrir • Esc para fechar</span>
+        </div>
+        <div class="p-2 max-h-[26rem] overflow-y-auto space-y-1">
+          ${rowsHtml}
+        </div>
+      `;
+      panel.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function gsExecuteResult(idx) {
+      const item = GLOBAL_SEARCH_STATE.results[idx];
+      if (!item || typeof item.exec !== 'function') return;
+      if (GLOBAL_SEARCH_STATE.query.trim()) {
+        gsPushHistory(GLOBAL_SEARCH_STATE.query.trim());
+      }
+      GLOBAL_SEARCH_STATE.open = false;
+      const panel = document.getElementById('global-search-results');
+      if (panel) panel.classList.add('hidden');
+      item.exec();
+    }
+
+    function initGlobalSearchBar() {
+      const root = document.getElementById('dashboard-global-search-box');
+      const input = document.getElementById('global-search-input');
+      if (!root || !input) return;
+
+      if (!GLOBAL_SEARCH_STATE.initialized) {
+        GLOBAL_SEARCH_STATE.initialized = true;
+
+        input.addEventListener('focus', () => {
+          GLOBAL_SEARCH_STATE.open = true;
+          gsRenderDropdown();
+        });
+
+        input.addEventListener('input', () => {
+          GLOBAL_SEARCH_STATE.query = input.value;
+          GLOBAL_SEARCH_STATE.open = true;
+          GLOBAL_SEARCH_STATE.activeIndex = 0;
+          gsRenderDropdown();
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown') {
+            if (!GLOBAL_SEARCH_STATE.results.length) return;
+            e.preventDefault();
+            GLOBAL_SEARCH_STATE.open = true;
+            GLOBAL_SEARCH_STATE.activeIndex = (GLOBAL_SEARCH_STATE.activeIndex + 1) % GLOBAL_SEARCH_STATE.results.length;
+            gsRenderDropdown();
+          } else if (e.key === 'ArrowUp') {
+            if (!GLOBAL_SEARCH_STATE.results.length) return;
+            e.preventDefault();
+            GLOBAL_SEARCH_STATE.open = true;
+            GLOBAL_SEARCH_STATE.activeIndex = (GLOBAL_SEARCH_STATE.activeIndex - 1 + GLOBAL_SEARCH_STATE.results.length) % GLOBAL_SEARCH_STATE.results.length;
+            gsRenderDropdown();
+          } else if (e.key === 'Enter') {
+            if (GLOBAL_SEARCH_STATE.results.length > 0) {
+              e.preventDefault();
+              const targetIdx = GLOBAL_SEARCH_STATE.activeIndex >= 0 ? GLOBAL_SEARCH_STATE.activeIndex : 0;
+              gsExecuteResult(targetIdx);
+            }
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            GLOBAL_SEARCH_STATE.open = false;
+            const panel = document.getElementById('global-search-results');
+            if (panel) panel.classList.add('hidden');
+            input.blur();
+          }
+        });
+
+        root.addEventListener('click', (ev) => {
+          const catBtn = ev.target.closest('[data-gs-cat]');
+          if (catBtn) {
+            ev.stopPropagation();
+            GLOBAL_SEARCH_STATE.category = catBtn.getAttribute('data-gs-cat') || 'all';
+            GLOBAL_SEARCH_STATE.open = true;
+            GLOBAL_SEARCH_STATE.activeIndex = 0;
+            gsRenderDropdown();
+            input.focus();
+            return;
+          }
+          const resBtn = ev.target.closest('[data-gs-idx]');
+          if (resBtn) {
+            ev.stopPropagation();
+            gsExecuteResult(Number(resBtn.getAttribute('data-gs-idx')));
+            return;
+          }
+          const sugBtn = ev.target.closest('[data-gs-suggest]');
+          if (sugBtn) {
+            ev.stopPropagation();
+            const val = sugBtn.getAttribute('data-gs-suggest') || '';
+            input.value = val;
+            GLOBAL_SEARCH_STATE.query = val;
+            GLOBAL_SEARCH_STATE.open = true;
+            GLOBAL_SEARCH_STATE.activeIndex = 0;
+            gsRenderDropdown();
+            input.focus();
+            return;
+          }
+          const clrBtn = ev.target.closest('#global-search-clear');
+          if (clrBtn) {
+            ev.stopPropagation();
+            input.value = '';
+            GLOBAL_SEARCH_STATE.query = '';
+            GLOBAL_SEARCH_STATE.category = 'all';
+            GLOBAL_SEARCH_STATE.activeIndex = -1;
+            GLOBAL_SEARCH_STATE.open = true;
+            gsRenderDropdown();
+            input.focus();
+          }
+        });
+
+        document.addEventListener('click', (ev) => {
+          const path = typeof ev.composedPath === 'function' ? ev.composedPath() : [];
+          const inside = path.length ? path.includes(root) : root.contains(ev.target);
+          if (!inside) {
+            GLOBAL_SEARCH_STATE.open = false;
+            const panel = document.getElementById('global-search-results');
+            if (panel) panel.classList.add('hidden');
+          }
+        });
+
+        // Atalho global Ctrl+K / Cmd+K (e '/' quando fora de campos de texto)
+        document.addEventListener('keydown', (e) => {
+          const adminPortal = document.getElementById('admin-portal');
+          if (!adminPortal || adminPortal.classList.contains('hidden')) return;
+          const isCtrlK = (e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k';
+          const tag = (document.activeElement && document.activeElement.tagName) || '';
+          const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || (document.activeElement && document.activeElement.isContentEditable);
+          const isSlash = e.key === '/' && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey;
+          if (isCtrlK || isSlash) {
+            e.preventDefault();
+            if (APP.currentView !== 'dashboard') {
+              switchAdminView('dashboard');
+            }
+            GLOBAL_SEARCH_STATE.open = true;
+            input.focus();
+            input.select();
+            gsRenderDropdown();
+          }
+        });
+      }
+
+      gsRenderCategoryPills(null);
+      refreshIcons();
+    }
+
+    // Inicializa assim que o DOM estiver pronto 
+    window.addEventListener('DOMContentLoaded', () => {
+      initGlobalSearchBar();
+    });
 
 
     // =========================================================================

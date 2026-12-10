@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { runDailyDjenCollector } from './src/services/djen_collector.mjs';
+// Coleta diária DJEN migrada para pg_cron no banco (código preservado em ./src/services/djen_collector.mjs)
 import { runDatajudBatchCollector } from './src/services/datajud_batch_collector.mjs';
 
 /**
@@ -552,26 +552,13 @@ export default {
         });
       }
 
-      // Crons diários DJEN (OAB + processos) + aproveitamento de orçamento residual para lote DataJud
-      const djenResult = await runDailyDjenCollector(env, {
-        cron,
-        scheduledTime,
-        fonte: 'cf_worker:djen_daily_oab'
-      });
-
-      const used = Number(djenResult?.subrequestsUsed || 0);
-      const remainingBudget = 46 - used;
-      if (remainingBudget >= 6 && String(env?.DATAJUD_API_KEY || '').trim()) {
-        await runDatajudBatchCollector(env, {
-          cron,
-          scheduledTime,
-          fonte: 'cf_worker:datajud_batch_terms',
-          timeoutMs: REALTIME_FETCH_TIMEOUT_MS,
-          maxSubrequests: remainingBudget
-        });
-      }
-
-      return djenResult;
+      // Coleta diária DJEN desativada no Worker (migrada para pg_cron no banco;
+      // código do coletor preservado em ./src/services/djen_collector.mjs).
+      return {
+        skipped: true,
+        reason: 'djen_collector_migrated_to_pg_cron',
+        cron
+      };
     })();
 
     if (ctx && typeof ctx.waitUntil === 'function') {
